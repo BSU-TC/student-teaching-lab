@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Teaching Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, encouraging, like a picture book for future teachers
+   IDEA: a toy schoolhouse diorama the Frog Baby figure walks through
+   PICTURE: the live 3D campus fills the screen; UI sits on it like cards on a desk
+   COLOUR and TYPE: pond green, cardinal red, cream paper; Baloo 2 titles, Nunito text
+   LAYOUT: full-bleed 3D, gauge card top left, goal top centre, dialogue bottom */
+:root{color-scheme:light;--paper:#fffaf0;--ink:#3a2a1f;--red:#b8243a;--green:#3f8f4a;--leaf:#6fb35a;--gold:#f2b632;--line:#e6d9c2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#b9e2f2;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;box-shadow:0 6px 0 rgba(58,42,31,.12),0 12px 30px rgba(0,0,0,.12)}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;top:12px;left:12px;width:min(300px,calc(100vw - 24px));padding:14px 16px;z-index:5}
+#hud h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
+#hud h3 b{color:var(--red);font-size:26px}
+.big{height:16px;border-radius:9px;background:#efe3cc;overflow:hidden;margin:6px 0 4px;border:2px solid #e2d2b4}
+.big i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--green));transition:width .6s}
+#lvl{font-size:13px;font-weight:800;color:var(--green)}
+.doms{margin-top:8px;display:grid;gap:5px}
+.dom{display:grid;grid-template-columns:118px 1fr 34px;gap:6px;align-items:center;font-size:12.5px;font-weight:700}
+.dom .bar{height:8px;border-radius:5px;background:#efe3cc;overflow:hidden}
+.dom .bar i{display:block;height:100%;width:0;transition:width .6s}
+.dom span:last-child{text-align:right;color:#8a7360}
+.dom small{color:#a8927d;font-size:10.5px;font-weight:700;white-space:nowrap}
+#snd{position:fixed;top:12px;right:12px;z-index:6;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;color:var(--ink);min-height:36px}
+#steps{margin:10px 0 0;padding:8px 0 0;border-top:2px dashed var(--line);list-style:none;font-size:13px;display:grid;gap:2px}
+#steps li{color:#9c8a78}#steps li.now{color:var(--ink);font-weight:800}#steps li.done{color:var(--green)}
+#steps li::before{content:"○ ";}#steps li.done::before{content:"✓ "}#steps li.now::before{content:"● ";color:var(--red)}
+#goal{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:8px 16px 8px 10px;display:flex;align-items:center;gap:10px;z-index:4;max-width:min(460px,calc(100vw - 340px));font-weight:800}
+#arrow{width:34px;height:34px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px;transition:transform .15s}
+#goal small{display:block;font-size:11px;color:#9c8a78;font-weight:700}
+#room{position:fixed;top:70px;left:50%;transform:translateX(-50%);font:800 28px "Baloo 2",sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 18px rgba(0,0,0,.25);opacity:0;transition:opacity .5s;pointer-events:none;z-index:3;white-space:nowrap}
+#prompt{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;font-weight:800;z-index:4;display:none}
+#prompt kbd{background:var(--red);color:#fff;border-radius:7px;padding:1px 8px;margin-right:6px;font-family:inherit}
+#keys{position:fixed;right:12px;bottom:12px;padding:8px 12px;font-size:12.5px;color:#7a6654;z-index:3}
+#toasts{position:fixed;left:324px;top:14px;display:grid;gap:6px;z-index:6;pointer-events:none}
+.toast{background:var(--green);color:#fff;font-weight:800;padding:6px 12px;border-radius:12px;animation:pop 2.6s forwards;font-size:14px}
+.toast.r{background:var(--red)}
+@keyframes pop{0%{opacity:0;transform:translateY(-8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+@media(max-width:820px){#toasts{top:56px!important}#goal{top:auto;bottom:178px;max-width:calc(100vw - 24px)}#hud .doms,#hud #steps{display:none}#hud{width:220px;padding:10px 12px}#toasts{left:auto;right:12px;top:12px}#keys{display:none}}
+</style>
+<div id="hud" class="card" hidden>
+  <h3>Teacher Gauge <b id="pct">0%</b></h3>
+  <div class="big"><i id="bigbar"></i></div>
+  <div id="lvl">Teacher Candidate</div>
+  <div class="doms" id="doms"></div>
+  <ul id="steps"></ul>
+</div>
+<div id="goal" class="card" hidden><div id="arrow">▲</div><div><small>Next goal</small><span id="goaltxt"></span></div></div>
+<div id="room"></div>
+<div id="prompt" class="card"></div>
+<div id="keys" class="card" hidden>Arrow keys or WASD to walk · Space to talk</div>
+<div id="toasts"></div>
+<button id="snd" hidden>Sound on</button>
+
+<style>
+#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(780px,calc(100vw - 24px));padding:16px 18px;display:none;gap:14px;grid-template-columns:76px 1fr;z-index:8}
+#por{width:76px;height:76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:800 28px "Baloo 2",sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+#por img{width:100%;height:100%;object-fit:cover}
+#who{font:800 19px "Baloo 2",sans-serif;color:var(--red)}
+#who small{font:700 12px Nunito,sans-serif;color:#9c8a78;margin-left:6px}
+#say{font-size:16.5px;margin:2px 0 8px}
+#ch{display:grid;gap:7px}
+#ch button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font-weight:700;color:var(--ink)}
+#ch button:hover,#ch button:focus-visible{border-color:var(--green);background:#f1f8ec;outline:none}
+#ch button b{color:var(--red);margin-right:6px}
+#fb{display:none;background:#f1f8ec;border-left:5px solid var(--green);padding:8px 12px;border-radius:8px;font-size:15px;margin-bottom:8px}
+#fb.low{background:#fdf0ee;border-color:var(--red)}
+#fb em{font-style:normal;font-weight:800;display:inline-block;background:var(--green);color:#fff;border-radius:8px;padding:0 8px;margin-right:6px;font-size:13px}
+#fb.low em{background:var(--red)}
+#next{float:right;background:var(--red);color:#fff;border:0;border-radius:12px;padding:8px 16px;font-weight:800;min-height:40px}
+@media(max-width:600px){#dlg{grid-template-columns:52px 1fr;padding:12px}#por{width:52px;height:52px;font-size:20px}#say{font-size:15px}}
+</style>
+<div id="dlg" class="card">
+  <div id="por"></div>
+  <div><div id="who"></div><div id="say"></div><div id="fb"></div><div id="ch"></div><button id="next">Continue</button></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 30% 20%,#d9f0c8,#8ec66b 60%,#4f9a4a)}
+.ov .card{width:min(940px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);overflow:hidden}
+.ov .txt{padding:clamp(22px,4vw,44px)}
+.ov h1{font-size:clamp(34px,5vw,52px);color:var(--red);text-wrap:balance}
+.ov .sub{font-weight:800;color:var(--green);margin:6px 0 14px}
+.ov p{margin:0 0 12px}
+.ov .pic{background:#eceaee;display:grid;place-items:center;min-height:300px}
+.ov .pic img{width:100%;max-width:420px;display:block}
+.ov label{font-weight:800;font-size:14px;display:block;margin-top:6px}
+.ov input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;margin:4px 0 14px;background:#fff;color:var(--ink)}
+.ov input:focus{outline:none;border-color:var(--green)}
+.go{background:var(--red);color:#fff;border:0;border-radius:14px;padding:12px 26px;font:800 20px "Baloo 2",sans-serif;box-shadow:0 5px 0 #7d1426}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1426}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px;padding:0;list-style:none}
+.path li{background:#eef6e6;color:var(--green);font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:20px}
+.note{font-size:12.5px;color:#9c8a78}
+#cert .card{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
+#cert h1{font-size:clamp(30px,4.4vw,46px)}
+#cname{font:800 clamp(26px,4vw,38px) "Baloo 2",sans-serif;color:var(--ink);border-bottom:3px solid var(--gold);display:inline-block;margin:4px 0 10px}
+#cdoms{display:grid;gap:6px;margin:12px 0 18px}
+.cbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.alt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 18px;font:800 16px Nunito,sans-serif;color:var(--ink);min-height:48px}
+.alt:hover{border-color:var(--green)}
+#cert{grid-template-rows:auto auto;align-content:start}
+#cimg{width:min(940px,100%);margin-top:16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+@media(max-width:700px){.ov .card,#cert .card{grid-template-columns:1fr}.ov .pic{min-height:200px;order:-1}.ov .pic img{max-width:240px}}
+</style>
+<div class="ov" id="start">
+  <div class="card">
+    <div class="txt">
+      <h1>Student Teaching Journey</h1>
+      <div class="sub">A virtual practicum for Ball State preservice teachers</div>
+      <p>Walk through the gate of Cardinal Creek Elementary as Frog Baby, your student teacher. Meet the office staff, your principal, your mentor teacher, students and families. Every good decision fills your Teacher Gauge on the way to becoming an in-service teacher.</p>
+      <ul class="path"><li>Main Office</li><li>Principal</li><li>Mentor Teacher</li><li>Students</li><li>Recess Duty</li><li>Teaching</li><li>Debrief</li><li>PLC</li><li>IEP Meeting</li><li>Families</li><li>Final Evaluation</li></ul>
+      <label for="nm">Your name for the certificate</label>
+      <input id="nm" maxlength="40" placeholder="e.g. Jordan Smith" autocomplete="name">
+      <button class="go" id="play">Enter the school gate</button>
+      <p class="note" style="margin-top:12px">Arrow keys or WASD to walk, Space or Enter to talk, 1 to 3 to choose. On a phone, use the on-screen pad. The school and people are fictional.</p>
+    </div>
+    <div class="pic"><img src="assets/hero.jpg" alt="Frog Baby holding two frog friends"></div>
+  </div>
+</div>
+
+<div class="ov" id="cert" hidden>
+  <div class="card">
+    <div class="txt">
+      <div class="sub" style="margin:0">Virtual Practicum Certificate</div>
+      <h1>Ready for the Classroom</h1>
+      <p style="margin:12px 0 0">This recognizes that</p>
+      <div id="cname"></div>
+      <p id="cline"></p>
+      <div id="cdoms"></div>
+      <div class="cbtns"><button class="go" id="pdf">Download PDF to print</button><button class="alt" id="png">Save as image</button><button class="alt" id="again">Play again</button></div>
+      <p class="note" style="margin-top:10px" id="cmsg">The PDF is letter size, landscape, with signature lines for you and your instructor.</p>
+      <p class="note" id="cdate"></p>
+    </div>
+    <div class="pic"><img src="assets/cheer.jpg" alt="Frog Baby cheering with frog friends"></div>
+  </div>
+  <img id="cimg" alt="Your certificate" hidden>
+</div>
+
+<style>
+#pad{position:fixed;left:14px;bottom:14px;z-index:7;display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+#pad button,#talk{background:rgba(255,250,240,.92);border:2px solid var(--line);border-radius:14px;font-size:20px;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#talk{position:fixed;right:16px;bottom:22px;z-index:7;width:86px;height:86px;border-radius:50%;background:var(--red);color:#fff;font:800 18px "Baloo 2",sans-serif;display:none;border-color:#fff}
+@media (pointer:coarse){body.playing #pad{display:grid}body.playing #talk{display:block}#prompt{bottom:auto;top:120px}}
+</style>
+<div id="pad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><span></span><button data-k="right">▶</button><span></span><button data-k="down">▼</button><span></span></div>
+<button id="talk">Talk</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), PI=Math.PI;
+/* ---------- scoring data ---------- */
+const DOM={pro:['Professionalism','#b8243a','InTASC 9','Professional Learning & Ethical Practice'],rel:['Learners','#e2795b','InTASC 1-2','Learner Development & Learning Differences'],ins:['Instruction','#3f8f4a','InTASC 6-8','Assessment, Planning & Instructional Strategies'],cli:['Environment','#2f8fa3','InTASC 3','Learning Environments'],fam:['Collaboration','#d79b1f','InTASC 10','Leadership & Collaboration with Families and Colleagues']};
+const score={pro:0,rel:0,ins:0,cli:0,fam:0}, max={pro:0,rel:0,ins:0,cli:0,fam:0};
+
+/* c: [text, domain, points, feedback] */
+const S={
+office:{lines:[
+ {t:"Good morning! You must be our new student teacher from Ball State. Welcome to Cardinal Creek Elementary."},
+ {t:"Every adult in the building signs in first. What do you do?",c:[
+  ["Sign in, show my ID, and wear my badge where it's visible.","pro",3,"Exactly. Badges help everyone know who belongs in the building, and that keeps kids safe."],
+  ["Ask if I can skip it, since I'll be here every day.","pro",0,"Even staff who have worked here for years sign in. Safety routines are for everyone."],
+  ["Head straight to the classroom. I'm running a little late.","pro",0,"Arriving early and checking in is part of being a professional. Plan to arrive 15 minutes early."]]},
+ {t:"Here is your safety packet: fire, lockdown, and severe weather routes. When will you review it?",c:[
+  ["Today, and I'll ask my mentor to walk the routes with me.","pro",3,"Great. Knowing the routes before a drill means you can lead students calmly."],
+  ["Sometime this month when I have a free moment.","pro",1,"An emergency won't wait for a free moment. Review it in your first days."],
+  ["When the first drill happens, I'll just follow along.","pro",0,"Students will look to you. Learn the plan before you need it."]]},
+ {t:"Wonderful. Dr. Thompson, our principal, would love to meet you. Her office is right across the hall."}]},
+principal:{lines:[
+ {t:"Welcome! We think of student teachers as future colleagues. Our motto here is: every child known by name."},
+ {t:"What do you most hope to get out of this placement?",c:[
+  ["To grow by taking feedback and trying new strategies with real students.","pro",3,"That growth mindset is exactly what makes student teachers successful."],
+  ["To finish my required hours and graduate.","pro",1,"The hours matter, but the learning inside them is what prepares you."],
+  ["To show everyone how much I already know.","pro",0,"Confidence is good, but student teaching is a time to learn from experienced colleagues."]]},
+ {t:"A parent emails you directly with a concern about a grade. What do you do?",c:[
+  ["Reply kindly that I received it, then talk with my mentor before answering.","fam",3,"Yes. Acknowledge quickly, and make decisions together with your mentor teacher."],
+  ["Answer right away on my own so they aren't waiting.","fam",1,"Quick is kind, but grades belong to the classroom teacher. Loop in your mentor first."],
+  ["Ignore it, since it isn't really my class.","fam",0,"Families deserve a response. A short acknowledgment plus your mentor's help is the way."]]},
+ {t:"One more. A student arrives with a bruise and seems unusually withdrawn. What is your responsibility?",c:[
+  ["I'm a mandated reporter. I report my concern right away following school procedure and tell my mentor and you.","pro",3,"Correct. In Indiana every adult must report suspected abuse. You report; trained staff follow up."],
+  ["Ask the student a lot of questions to find out what happened.","pro",1,"Caring is good, but investigating is not our role. Report your concern and let trained staff follow up."],
+  ["Wait and see whether it happens again.","pro",0,"Waiting can put a child at risk. Report concerns immediately."]]},
+ {t:"You're going to do well here. Mrs. Carter is your mentor teacher. Her third grade classroom is down the hall on the left."}]},
+mentor:{lines:[
+ {t:"Hi! I'm so glad you're here. My third graders have been asking about you all week."},
+ {t:"We'll use gradual release this semester: you observe, then co-teach, then take the lead. How will you spend your first week?",c:[
+  ["Learn names, observe our routines, and take notes on how you handle transitions.","cli",3,"Perfect. Routines are the backbone of a calm classroom, and names build trust fast."],
+  ["Grade papers at the back table so I stay out of the way.","cli",1,"Helpful, but you'll miss the routines. Be where the students are."],
+  ["Jump in and teach full lessons on day one.","cli",0,"Enthusiasm is great, but students need to see you within our routines first."]]},
+ {t:"I'd like your lesson plan two days before you teach. Why do you think I ask for that?",c:[
+  ["So you can give feedback and I can revise it before students see it.","ins",3,"Exactly. Planning early gives us time to make the lesson stronger together."],
+  ["So I have something to turn in for my grade.","ins",1,"It counts, but the real purpose is feedback that improves learning for students."],
+  ["I usually plan the night before, so that might be hard.","ins",0,"Late planning leaves no room for feedback or materials. Build in time."]]},
+ {t:"Tomorrow you'll teach a science mini lesson on the frog life cycle. First, go meet three of our students: Maya, Leo, and Jordan. They'll tell you what helps them learn. After that, I need you on recess duty at the playground, east of the building."}]},
+maya:{lines:[
+ {t:"Hola... I mean, hi! I'm still learning English. Sometimes the words go really fast."},
+ {t:"(How do you respond to Maya?)",c:[
+  ["Thanks for telling me! I'll use pictures and give you a partner. ¿Te gusta la ciencia?","rel",3,"Maya lights up. Valuing her home language and planning supports builds trust right away."],
+  ["Don't worry, you can skip the hard parts.","rel",1,"Kind, but it lowers expectations. Give her supports to reach the same goal as everyone."],
+  ["Just try your best to keep up, okay?","rel",0,"Maya looks down. Multilingual learners need supports, not just encouragement to keep up."]]},
+ {t:"Me gusta mucho. I like science a lot!"}]},
+leo:{lines:[
+ {t:"Did you know some frogs freeze solid in winter and still live? I finish my work super fast, then I get bored."},
+ {t:"(How do you respond to Leo?)",c:[
+  ["That's amazing! Could you be our frog expert and try a challenge question?","rel",3,"Leo grins. Honoring his curiosity gives him a reason to stay engaged."],
+  ["Cool, but please slow down and check your work.","rel",1,"Checking work is fine, but Leo also needs a real challenge."],
+  ["Let's keep frog facts out of class time, okay?","rel",0,"Leo deflates. His curiosity is a strength to build on."]]},
+ {t:"Frog expert! I'm going to tell my mom tonight."}]},
+jordan:{lines:[
+ {t:"Sitting still for a long time is really hard for me. I start tapping and then I get in trouble."},
+ {t:"(How do you respond to Jordan?)",c:[
+  ["Let's build movement into the lesson. Want to be my materials helper?","rel",3,"Jordan sits up tall. Planning for movement turns a challenge into a job he's proud of."],
+  ["You can stand at the back whenever you want.","rel",1,"Flexible, but without structure it can pull attention. Plan purposeful movement."],
+  ["You just need to try harder to sit still.","rel",0,"Jordan shrugs. Students who need movement do better with a plan, not pressure."]]},
+ {t:"Materials helper. Okay! I can do that."}]},
+teach:{who:'Your Lesson',sub:'Frog Life Cycle · 3rd grade',lines:[
+ {t:"The class comes in from recess. Twenty-two pairs of eyes are on you. Mrs. Carter gives you a thumbs up."},
+ {t:"How do you open the lesson?",c:[
+  ["Show a short clip of a tadpole changing and ask, 'What do you notice?'","ins",3,"Hands shoot up. A strong hook sparks curiosity and gives every student a way in."],
+  ["Say, 'Open your science books to page 42.'","ins",1,"Students comply, but energy is low. A hook would grab attention first."],
+  ["Start with a vocabulary quiz.","ins",0,"Groans around the room. Assess after students have had a chance to learn."]]},
+ {t:"Next, the learning goal.",c:[
+  ["Post it and read it aloud: 'I can describe the four stages of a frog's life cycle.'","ins",3,"Clear goals in kid-friendly language let students know what success looks like."],
+  ["Tell them they'll learn some frog stuff today.","ins",1,"Vague goals make it hard for students to track their own learning."],
+  ["Skip it. They'll figure it out.","ins",0,"Without a goal, students can't tell what matters. Always share the target."]]},
+ {t:"You model the stages: egg, tadpole, froglet, frog. How do you support Maya?",c:[
+  ["Use labeled picture cards and pair her with a buddy who speaks Spanish and English.","ins",3,"Maya points to the tadpole card and says 'renacuajo!' to her buddy. Visuals plus language partners work."],
+  ["Speak slower and a little louder.","ins",1,"Slowing down helps a bit, but visuals and partners help much more."],
+  ["Give her a coloring page to keep her busy.","ins",0,"That removes her from the learning. Scaffold the same content instead."]]},
+ {t:"During partner work, Jordan is tapping loudly and his table is distracted.",c:[
+  ["Quietly hand Jordan the life cycle cards to pass out.","cli",3,"Jordan hops up proudly. You redirected without a word and protected his dignity."],
+  ["Ignore it and hope it stops.","cli",1,"It gets louder. Proactive, quiet redirection works better than waiting."],
+  ["Call him out in front of the class.","cli",0,"Jordan shuts down and the room goes tense. Redirect privately whenever you can."]]},
+ {t:"Leo finishes the sorting task in two minutes flat.",c:[
+  ["Give him the challenge card: compare a frog's and a butterfly's life cycles.","ins",3,"Leo dives in. Extension tasks keep advanced learners growing."],
+  ["Tell him to read quietly until the others finish.","ins",1,"Fine for a minute, but it's not new learning. Plan extensions ahead."],
+  ["Let him go around giving answers to other groups.","ins",0,"Other students lose their thinking time. Give Leo a challenge of his own."]]},
+ {t:"Before closing, how do you check for understanding?",c:[
+  ["Exit ticket: draw and label the four stages in order.","ins",3,"Now you have evidence from every student, not just the confident ones."],
+  ["Call on Leo, who always knows the answer.","ins",1,"Leo knows, but what about everyone else? Check every student."],
+  ["Ask, 'Does everyone get it?'","ins",0,"Most students nod either way. Ask for evidence instead."]]},
+ {t:"The bell is about to ring and the room is getting loud.",c:[
+  ["Use Mrs. Carter's attention signal and wait calmly for quiet.","cli",3,"The room settles in seconds. Consistent routines are powerful."],
+  ["Flick the lights on and off a few times.","cli",1,"It works for a moment, but a familiar routine is more reliable."],
+  ["Raise your voice over the noise.","cli",0,"The room gets louder. Model the calm you want to see."]]},
+ {t:"The bell rings. Several students wave goodbye and one says, 'Can we do frogs again tomorrow?' Go find Mrs. Carter for your debrief."}]},
+debrief:{lines:[
+ {t:"You did it! Your first lesson. So, how do you think it went?",c:[
+  ["Some parts worked. My transitions felt slow. Can we look at your notes together?","pro",3,"Honest, specific reflection is the habit of every great teacher."],
+  ["Honestly, I think I'm not cut out for this.","pro",1,"Every new teacher feels this. Let's focus on one specific next step."],
+  ["It was perfect. I wouldn't change a thing.","pro",0,"There's always something to grow. Reflection drives improvement."]]},
+ {t:"Your exit tickets show four students mixed up the order of the stages. What's your next move?",c:[
+  ["Reteach those four in a small group tomorrow with the picture cards.","ins",3,"Yes. That is using data to plan instruction."],
+  ["Move on. Most of the class got it.","ins",0,"Those four will fall further behind. Use the data you collected."],
+  ["Lower their grades so they study harder.","ins",0,"Grades don't teach. Targeted reteaching does."]]},
+ {t:"Next, our third grade team meets for PLC in the Teachers' Lounge, the small building on the west side. After that, Jordan's IEP meeting and Maya's family conference are both in the library."}]},
+recess:{lines:[
+ {t:"That's MY ball! Mateo grabbed it! (Mateo: I had it first!) Both kids are red-faced and the crowd is growing."},
+ {t:"What do you do first?",c:[
+  ["Walk over calmly, get down to their eye level, and hold the ball for a moment.","cli",3,"Your calm presence lowers the temperature right away. Safety and de-escalation come first."],
+  ["Tell them to work it out themselves.","cli",1,"Sometimes kids can, but this one is escalating. A nearby adult should step in."],
+  ["Take the ball and end recess for both of them.","cli",0,"Removing recess punishes without teaching. Help them solve the problem instead."]]},
+ {t:"How do you help them solve it?",c:[
+  ["Have each share what happened with 'I feel' statements, then brainstorm a fair plan together.","rel",3,"They agree to take turns. Teaching the problem-solving steps builds social skills that last."],
+  ["Decide who is right and hand them the ball.","rel",1,"Quick, but they don't learn how to solve it next time."],
+  ["Flip a coin to settle it.","rel",1,"Fair enough, but it skips the chance to practice resolving conflict."]]},
+ {t:"Recess is over. What do you do afterward?",c:[
+  ["Briefly tell Mrs. Carter what happened so she can follow up with the school's behavior plan.","pro",3,"Good communication means the classroom teacher isn't surprised later."],
+  ["Nothing. It's solved.","pro",1,"It may be, but the classroom teacher should know about conflicts on duty."],
+  ["Write both students up for fighting.","pro",0,"This was a disagreement, not a fight. Match the response to the behavior."]]},
+ {t:"Okay... we can take turns. Five kicks each! Head back to the classroom when you're ready to teach."}]},
+plc:{lines:[
+ {t:"Welcome to our PLC! Every Thursday our third grade team looks at student data together. Pull up a chair."},
+ {t:"Our reading check shows six students below benchmark in fluency. What would you suggest?",c:[
+  ["Group them for short daily fluency practice and recheck progress in two weeks.","ins",3,"That is data-driven instruction: targeted support and a plan to monitor it."],
+  ["Send home extra reading logs.","ins",1,"Practice at home helps, but they need targeted instruction at school too."],
+  ["Wait for the next big test to see if it improves.","ins",0,"Waiting loses weeks of learning time. Act on the data you have."]]},
+ {t:"A teammate sighs: 'Those kids just don't try.' How do you respond?",c:[
+  ["Gently ask when we've seen them engaged, and steer the talk to what we can change.","fam",3,"You kept the team focused on solutions without calling anyone out. That's collaborative leadership."],
+  ["Say nothing. I'm just the student teacher.","fam",1,"It's hard to speak up, but a kind redirect helps the whole team."],
+  ["Agree, so I fit in with the team.","fam",0,"Deficit talk about students lowers expectations. Keep the focus on learning."]]},
+ {t:"Mr. Brooks asks if you'd share your frog lesson materials with the team.",c:[
+  ["Of course! I'll put them in our shared team folder today.","fam",3,"Sharing resources is how strong teams grow together."],
+  ["Maybe later, they aren't perfect yet.","fam",1,"Teams share works in progress. Your teammates can help improve them."],
+  ["I'd rather keep my materials to myself.","fam",0,"Collaboration helps every student on the grade level, including yours."]]},
+ {t:"Great contributions. Ms. Patel is about to start Jordan's IEP meeting in the library."}]},
+iep:{lines:[
+ {t:"Thanks for joining us. This is Jordan's annual IEP review. His father, Mr. Davis, is here too. Your classroom perspective really helps."},
+ {t:"What is most useful for you to share?",c:[
+  ["Specific observations: when Jordan focuses best, and which supports worked in my lesson.","fam",3,"Concrete classroom evidence helps the team write goals that fit Jordan."],
+  ["Just listen. I'm only the student teacher.","fam",1,"Listening matters, but you saw Jordan learn this week. Your notes count."],
+  ["My overall opinion of his behavior.","fam",0,"Opinions without evidence can mislead the team. Share what you observed."]]},
+ {t:"Mr. Davis asks what 'movement breaks' look like in class.",c:[
+  ["Explain the materials helper job and short stretch breaks in plain language.","fam",3,"Mr. Davis nods and says they'll try a helper job at home too. Plain language builds partnership."],
+  ["Use terms like FBA and BIP so it sounds professional.","fam",0,"Jargon shuts families out. Explain in everyday words."],
+  ["Say that's really Ms. Patel's area.","fam",1,"She can add detail, but you saw it work firsthand. Share it."]]},
+ {t:"Later, a classmate in your Ball State course asks about the meeting. What can you share?",c:[
+  ["Only general lessons learned, with no names or identifying details.","pro",3,"Right. Student records and IEPs are confidential under FERPA and IDEA."],
+  ["The full story, so they understand Jordan's needs.","pro",0,"That breaks confidentiality. Never share identifiable student information."],
+  ["A photo of the IEP page for our course assignment.","pro",0,"Never photograph or share student records. Use de-identified notes only."]]},
+ {t:"Thank you, that was really helpful. Mrs. Hernandez is waiting at the round table for Maya's conference."}]},
+parent:{lines:[
+ {t:"Hello, nice to meet you. Maya talks about you every day. My English is a little... I try my best."},
+ {t:"How do you open the conference?",c:[
+  ["Start with a strength: 'Maya named all four frog stages today!'","fam",3,"Mrs. Hernandez beams. Opening with strengths builds a partnership."],
+  ["Start with what she is struggling with.","fam",1,"Concerns matter, but leading with strengths builds trust first."],
+  ["Hand her a printout of test scores.","fam",0,"Numbers without context can feel cold and confusing. Tell Maya's story."]]},
+ {t:"She asks how she can help at home, but she mostly reads in Spanish.",c:[
+  ["Reading together in Spanish builds skills that transfer to English. Please keep it up!","fam",3,"Her shoulders relax. A strong home language is an asset for learning English."],
+  ["Just make sure Maya finishes her homework.","fam",1,"Homework helps, but families can do so much more. Share specific ideas."],
+  ["Please try to speak only English at home.","fam",0,"Asking families to drop their home language can hurt learning and connection."]]},
+ {t:"What's the best way to stay in touch?",c:[
+  ["Ask which language and method she prefers, then send short updates through the school's translation app.","fam",3,"Communication on the family's terms keeps the partnership going all year."],
+  ["Send home the weekly newsletter in English.","fam",1,"A start, but it may not reach her. Ask about language and preferred methods."],
+  ["Call only if there's a problem.","fam",0,"Families shouldn't only hear bad news. Share good news often."]]},
+ {t:"Gracias, maestra. I feel Maya is in good hands. Now, I think Dr. Thompson wants to see you."}]},
+};
+const NAMES={rivera:['Ms. Rivera','Office Manager','#d97a3a'],thompson:['Dr. Thompson','Principal','#5c4a8f'],carter:['Mrs. Carter','Mentor Teacher · 3rd grade','#2f8fa3'],maya:['Maya','3rd grade student','#e2795b'],leo:['Leo','3rd grade student','#3f8f4a'],jordan:['Jordan','3rd grade student','#d79b1f'],hernandez:['Mrs. Hernandez',"Maya's mother",'#b8243a'],ava:['Ava','3rd grade student','#8f6ac8'],mateo:['Mateo','3rd grade student','#2f8fa3'],brooks:['Mr. Brooks','3rd grade team lead','#6b4a33'],kim:['Ms. Kim','3rd grade teacher','#3f8f4a'],patel:['Ms. Patel','Special education teacher','#2f6f8f'],davis:['Mr. Davis',"Jordan's father",'#5a6b3a'],spot:['Your Lesson','Frog Life Cycle','#3f8f4a']};
+for(const k in S)for(const L of S[k].lines)if(L.c){const best={};for(const c of L.c)best[c[1]]=Math.max(best[c[1]]||0,c[2]);for(const d in best)max[d]+=best[d];}
+
+const STAGES=[
+ {id:'office',goal:'Check in at the Main Office',target:'rivera',dlg:'office',short:'Main Office check-in'},
+ {id:'principal',goal:'Meet Principal Dr. Thompson',target:'thompson',dlg:'principal',short:'Meet the principal'},
+ {id:'mentor',goal:'Meet your mentor, Mrs. Carter',target:'carter',dlg:'mentor',short:'Meet your mentor'},
+ {id:'students',goal:'Get to know Maya, Leo and Jordan',multi:['maya','leo','jordan'],short:'Talk with students'},
+ {id:'recess',goal:'Recess duty on the playground (east side)',target:'ava',dlg:'recess',short:'Recess duty'},
+ {id:'teach',goal:'Teach your lesson at the whiteboard',target:'spot',dlg:'teach',short:'Teach a lesson'},
+ {id:'debrief',goal:'Debrief with Mrs. Carter',target:'carter',dlg:'debrief',short:'Mentor debrief'},
+ {id:'plc',goal:"PLC meeting in the Teachers' Lounge (west side)",target:'brooks',dlg:'plc',short:'Team PLC meeting'},
+ {id:'iep',goal:"Jordan's IEP meeting in the Library",target:'patel',dlg:'iep',short:'IEP meeting'},
+ {id:'parent',goal:'Family conference in the Library',target:'hernandez',dlg:'parent',short:'Family conference'},
+ {id:'final',goal:'Final evaluation with Dr. Thompson',target:'thompson',dlg:'final',short:'Final evaluation'}];
+let stage=0; const met=new Set();
+const IDLE={rivera:["Have a great day! Remember to sign out when you leave.","Need copies? The workroom is behind me."],thompson:["My door is always open.","Keep learning every child's name. It matters."],carter:["Take a look around the room. Notice how the supplies are labeled for students.","You're doing great."],maya:["¡Hola, maestra!"],leo:["Frogs drink water through their skin!"],jordan:["Is it time to move yet?"],hernandez:["Thank you for caring about Maya."],ava:["Want to play four square?"],mateo:["Five kicks each. That's fair."],brooks:["Coffee's fresh. Help yourself."],kim:["Data meetings are my favorite part of the week. Really!"],patel:["Accommodations help everyone learn."],davis:["Jordan really likes you."],kid:["Hi! Are you our new teacher?","I like recess the best.","Mrs. Carter is the nicest.","Can we have extra reading time?"]};
+
+/* ---------- three setup ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9e2f2);scene.fog=new THREE.Fog(0xb9e2f2,70,170);
+const cam=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6f8f55,.55));
+const sun=new THREE.DirectionalLight(0xfff0d8,.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,far:160});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+const mc={},M=(c,o)=>mc[c+(o?'e':'')]||(mc[c+(o?'e':'')]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o||{})));
+function add(geo,c,x,y,z,p,o){const m=new THREE.Mesh(geo,typeof c==='object'?c:M(c,o));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
+const sph=(r,c,x,y,z,p)=>add(new THREE.SphereGeometry(r,24,16),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p)=>add(new THREE.CylinderGeometry(a,b,h,20),c,x,y,z,p);
+const col=[];const solid=(x1,z1,x2,z2)=>col.push({x1:Math.min(x1,x2),x2:Math.max(x1,x2),z1:Math.min(z1,z2),z2:Math.max(z1,z2)});
+function wall(x1,z1,x2,z2,c,h=3.2,t=.6){const w=Math.abs(x2-x1)||t,d=Math.abs(z2-z1)||t;box(w,h,d,c,(x1+x2)/2,h/2,(z1+z2)/2);solid((x1+x2)/2-w/2,(z1+z2)/2-d/2,(x1+x2)/2+w/2,(z1+z2)/2+d/2)}
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function plane(w,h,t,x,y,z,ry,p){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.9}));m.position.set(x,y,z);m.rotation.y=ry||0;(p||scene).add(m);return m}
+function label(text,color){const t=tex(512,128,(g,w,h)=>{g.font='800 54px Nunito, sans-serif';const tw=g.measureText(text).width+60;g.fillStyle='rgba(255,250,240,.95)';g.beginPath();g.roundRect?g.roundRect((w-tw)/2,14,tw,100,40):g.rect((w-tw)/2,14,tw,100);g.fill();g.fillStyle=color||'#3a2a1f';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,66)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(3.2,.8,1);return s}
+function sign(lines,bg,fg,w,h){return tex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';lines.forEach(([t,f,y])=>{g.font=f;g.fillText(t,w/2,y)})})}
+
+/* ---------- outdoors ---------- */
+add(new THREE.PlaneGeometry(420,420),0x7fb85c,0,0,0).rotation.x=-PI/2;
+box(6,.06,52,0xcfc3ab,0,.03,46);box(400,.06,10,0x5c6168,0,.03,84);
+for(let x=-190;x<190;x+=8)box(3,.07,.3,0xf4e6a6,x,.04,84);
+box(14,.06,10,0xcfc6b2,0,.035,25);
+for(const s of[-1,1]){box(1.5,4.4,1.5,0xa8473a,s*5.3,2.2,46);box(1.8,.4,1.8,0xe9dfcc,s*5.3,4.6,46);solid(s*5.3-.75,45.25,s*5.3+.75,46.75);
+ wall(s*6.05,46,s*60,46,0xf7f2e8,1.2,.25);for(let x=8;x<60;x+=3)box(.35,1.5,.35,0xf7f2e8,s*x,.75,46)}
+box(11,.5,.5,0x7a3b2e,0,5.3,46);
+plane(10,1.8,sign([['CARDINAL CREEK ELEMENTARY','800 60px Nunito, sans-serif',72],['Student Teaching Placement · Ball State Teachers College','700 30px Nunito, sans-serif',140]],'#b8243a','#fff',1024,190),0,6.3,46.3);
+plane(10,1.8,sign([['Welcome back, students!','800 70px Nunito, sans-serif',95]],'#b8243a','#fff',1024,190),0,6.3,45.7,PI);
+const bus=new THREE.Group();box(11,3,3.2,0xf2b632,0,1.9,0,bus);box(11.1,.5,3.3,0x222222,0,1.2,0,bus);
+for(let i=0;i<5;i++)box(1.4,.9,3.3,0x9fd3e6,-3.6+i*1.8,2.6,0,bus);for(const x of[-3.5,3.5])for(const z of[-1.6,1.6])cyl(.7,.7,.5,0x222222,x,.7,z,bus).rotation.x=PI/2;
+bus.position.set(-24,0,80);scene.add(bus);
+cyl(.12,.12,9,0xdddddd,9,4.5,26);plane(2.2,1.3,sign([['',''+'',0]],'#3a5ba8','#fff',64,40),10.15,8.2,26);solid(8.8,25.8,9.2,26.2);
+function tree(x,z,s){cyl(.35*s,.45*s,2.2*s,0x8a5a3b,x,1.1*s,z);sph(1.9*s,0x5fa14a,x,3.2*s,z);sph(1.3*s,0x74b85a,x+.6*s,4.1*s,z+.3*s);solid(x-.5,z-.5,x+.5,z+.5)}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<70;i++){const x=(rnd()-.5)*116,z=-55+rnd()*128;if(Math.abs(x)<9&&z>18)continue;if(x>-34&&x<34&&z>-40&&z<24)continue;if(z>77&&z<91)continue;if(x>34&&x<58&&z>-10&&z<15)continue;if(x>-56&&x<-33&&z>-8&&z<14)continue;tree(x,z,.8+rnd()*.6)}
+for(const x of[-12,-9,9,12])tree(x,30,.7);
+for(let i=0;i<14;i++){const f=sph(.18,[0xf2b632,0xe2795b,0xffffff][i%3],-8+(i%7)*.4,.25,22+(i>6?.6:0))}
+
+/* ---------- school building ---------- */
+const BR=0xb4513d,CR=0xf1e7d3;
+box(60,.1,56,0xe3ded4,0,.05,-8);
+[[-17,13,26,14,0xe9d8b8],[17,13,26,14,0xdcc7a2],[-17,-15,26,42,0xd5a76d],[17,-15,26,42,0x9cc49a]].forEach(([x,z,w,d,c])=>box(w,.12,d,c,x,.06,z));
+box(4,.13,12,0xc9433b,0,.07,14);
+wall(-30,20,-2.6,20,BR);wall(2.6,20,30,20,BR);wall(-30,-36,30,-36,BR);wall(-30,-36,-30,20,BR);wall(30,-36,30,20,BR);
+box(60.6,.5,.8,0xe9dfcc,0,3.4,20);
+for(const s of[-1,1]){const x=s*4;wall(x,-36,x,-4.2,CR);wall(x,.2,x,9.8,CR);wall(x,14.2,x,20,CR);wall(s*4.3,6,s*30,6,CR)}
+plane(7,1.6,sign([['Welcome, Student Teacher!','800 66px Nunito, sans-serif',95]],'#fffaf0','#b8243a',1024,190),0,4.4,20.45);
+box(7.4,2,.2,0x7a3b2e,0,4.4,20.3);
+[['Main Office',-4,12],['Principal',4,12],["Mrs. Carter's Room",-4,-2],['Library',4,-2]].forEach(([t,x,z])=>{const l=label(t);l.position.set(x+(x<0?2.2:-2.2),4,z);scene.add(l)});
+for(const s of[-1,1])for(let z=-32;z<-6;z+=1.6)box(.4,2.2,1.4,s<0?0x6aa2c8:0xe2795b,s*3.5,1.2,z);
+/* office */
+box(1.2,1.1,8,0xa8714a,-15,.55,13);box(1.5,.12,8.4,0xe9dfcc,-15,1.15,13);solid(-15.75,8.8,-14.25,17.2);
+for(let i=0;i<3;i++){box(1.2,2.2,1,0x9aa3ad,-28.5,1.1,9+i*1.3);solid(-29.2,8.4+i*1.3,-27.8,9.6+i*1.3)}
+box(2.2,.9,1.2,0x6b4a33,-22,.45,17.5);sph(.9,0x5fa14a,-6,1.3,18.5);cyl(.5,.4,.8,0xb4513d,-6,.4,18.5);
+plane(3,2,sign([['SIGN IN HERE','800 52px Nunito, sans-serif',60],['Visitors · Volunteers · Student Teachers','700 26px Nunito, sans-serif',120]],'#3f8f4a','#fff',512,170),-15.65,2.3,13,-PI/2);
+/* principal */
+box(3.2,1,1.8,0x6b4a33,24,.5,13);solid(22.4,12.1,25.6,13.9);box(.9,1.6,.9,0x333333,26,.8,13);
+for(let i=0;i<3;i++){box(4,.12,1,0x8a5a3b,24,.7+i*.8,6.9);for(let b=0;b<8;b++)box(.3,.6,.7,[0xb8243a,0x2f8fa3,0xd79b1f,0x3f8f4a][b%4],22.3+b*.48,1.07+i*.8,6.9)}
+plane(3.6,2.2,sign([['Every child','800 60px Nunito, sans-serif',60],['known by name.','800 60px Nunito, sans-serif',130]],'#5c4a8f','#fff',512,190),29.65,2.2,13,-PI/2);
+/* classroom */
+plane(11,2.6,sign([['The Frog Life Cycle','800 56px Nunito, sans-serif',55],['egg  >  tadpole  >  froglet  >  frog','700 44px Nunito, sans-serif',140],['I can describe the four stages of a frog\'s life cycle.','italic 700 26px Nunito, sans-serif',215]],'#ffffff','#2a5a35',1100,260),-29.65,2,-15,PI/2);
+box(.2,2.9,11.4,0x9aa3ad,-29.75,2,-15);
+box(9,.13,7,0x3f8f4a,-24.5,.08,-15);box(3,1,1.6,0x6b4a33,-25,.5,-29);solid(-26.5,-29.8,-23.5,-28.2);
+const kidColors=[[0xe2795b,0x2f4a7a],[0x3f8f4a,0x6b4a33],[0xd79b1f,0x2f4a7a],[0x6aa2c8,0x444],[0xb8243a,0x2f4a7a],[0x8f6ac8,0x6b4a33]];
+const skins=[0xf3c9a8,0xd9a37c,0x9c6a45,0xf0c4a0,0x6e4a33];const hairs=[0x3a2516,0x1d1d1d,0x8a5a2b,0xc9963f];
+const people={};const deskX=[-21,-17,-13,-9],deskZ=[-23,-18.5,-14,-9.5];
+const named={'1,2':'maya','2,0':'leo','3,1':'jordan'};
+/* ---------- people ---------- */
+function person(id,o){const g=new THREE.Group();
+ for(const s of[-1,1])box(.3,.85,.32,o.pants,s*.18,.42,0,g);
+ cyl(.4,.48,1.1,o.shirt,0,1.38,0,g);sph(.37,o.skin,0,2.28,0,g);
+ const h=add(new THREE.SphereGeometry(.4,24,12,0,PI*2,0,PI*.55),o.hair,0,2.32,-.03,g);h.rotation.x=-.3;
+ if(o.style==='bun')sph(.17,o.hair,0,2.72,-.18,g);if(o.style==='long')box(.74,.75,.22,o.hair,0,2.05,-.26,g);
+ for(const s of[-1,1]){sph(.045,0x222222,s*.13,2.32,.34,g);const a=cyl(.11,.11,.85,o.shirt,s*.55,1.45,0,g);a.rotation.z=s*.12;sph(.12,o.skin,s*.6,1,0,g)}
+ const m=add(new THREE.TorusGeometry(.1,.022,8,16,PI),0x7a3b2e,0,2.18,.34,g);m.rotation.z=PI;
+ if(o.glasses)for(const s of[-1,1])add(new THREE.TorusGeometry(.09,.018,8,20),0x333333,s*.13,2.32,.36,g);
+ g.scale.setScalar(o.s||1);g.position.set(o.x,0,o.z);g.rotation.y=o.ry||0;scene.add(g);
+ if(o.name){const l=label(o.name,NAMES[id]&&NAMES[id][2]);l.position.y=3.2;l.scale.multiplyScalar(1/(o.s||1));g.add(l)}
+ people[id]=Object.assign(g,{pid:id,reach:o.reach||3.4,base:o.ry||0});return g}
+deskX.forEach((x,i)=>deskZ.forEach((z,j)=>{box(1.5,.08,1.1,0xe9c88f,x,.78,z);for(const a of[-.6,.6])for(const b of[-.4,.4])box(.08,.76,.08,0x777,x+a,.38,z+b);
+ box(.9,.08,.9,0x2f8fa3,x+1.2,.45,z);solid(x-.8,z-.6,x+.8,z+.6);
+ const id=named[i+','+j],k=kidColors[(i*4+j)%6];
+ person(id||'kid'+i+j,{x:x+1.25,z,ry:-PI/2,s:.62,skin:skins[(i+j*2)%5],hair:hairs[(i*3+j)%4],shirt:k[0],pants:k[1],style:(i+j)%3?'':'long',name:id?NAMES[id][0]:null,reach:2.6})}));
+person('rivera',{x:-18,z:13,ry:PI/2,skin:0xd9a37c,hair:0x1d1d1d,shirt:0xd97a3a,pants:0x2f3a4a,style:'long',name:'Ms. Rivera',reach:4.8});
+person('thompson',{x:19.6,z:13,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5c4a8f,pants:0x2f2f3a,style:'bun',glasses:1,name:'Dr. Thompson'});
+person('carter',{x:-8.5,z:-1.5,ry:PI/2,skin:0xf3c9a8,hair:0x8a5a2b,shirt:0x2f8fa3,pants:0x3a3a4a,style:'long',glasses:1,name:'Mrs. Carter'});
+person('hernandez',{x:21.2,z:-14.6,ry:-PI/2,skin:0xd9a37c,hair:0x3a2516,shirt:0xb8243a,pants:0x2f3a4a,style:'long',name:'Mrs. Hernandez'});
+/* library */
+cyl(2,2,.12,0xa8714a,18,1,-15);cyl(.25,.3,1,0x6b4a33,18,.5,-15);solid(16.2,-16.8,19.8,-13.2);
+for(const [x,z] of[[15.4,-15],[18,-17.6],[18,-12.4]])cyl(.45,.45,.6,0x3f8f4a,x,.3,z);
+for(let i=0;i<5;i++){const x=7+i*4.6;box(3.6,2.4,.9,0x8a5a3b,x,1.2,-35.1);for(let r=0;r<3;r++)for(let b=0;b<7;b++)box(.35,.6,.6,[0xb8243a,0x2f8fa3,0xd79b1f,0x3f8f4a,0xe2795b][(b+r+i)%5],x-1.4+b*.46,.5+r*.78,-35)}
+for(let i=0;i<3;i++){box(.9,2.4,3.4,0x8a5a3b,29.1,1.2,-30+i*5);solid(28.6,-31.7+i*5,29.6,-28.3+i*5)}
+plane(4,1.4,sign([['Family Partnership Day','800 52px Nunito, sans-serif',70]],'#d79b1f','#fff',600,140),17,2.4,5.65,PI);
+/* library IEP table */
+cyl(1.6,1.6,.12,0xa8714a,12,1,-27);cyl(.25,.3,1,0x6b4a33,12,.5,-27);solid(10.4,-28.6,13.6,-25.4);
+person('patel',{x:12,z:-29.4,ry:PI,skin:0xc98f6a,hair:0x1d1d1d,shirt:0x2f6f8f,pants:0x3a3a4a,style:'bun',name:'Ms. Patel',reach:4.4});
+person('davis',{x:14.5,z:-27,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5a6b3a,pants:0x2f2f3a,name:'Mr. Davis'});
+/* playground */
+box(18,.08,20,0xe8cf98,46,.04,3);
+box(1.6,2.6,1.6,0xe2795b,40,1.3,-3);solid(39.2,-3.8,40.8,-2.2);const sld=box(1.2,.15,4.2,0xf2b632,40,1.25,-.6);sld.rotation.x=-.5;
+for(const x of[47,52]){cyl(.12,.12,3.4,0x2f8fa3,x,1.7,-4);solid(x-.3,-4.3,x+.3,-3.7)}
+box(5.4,.2,.2,0x2f8fa3,49.5,3.4,-4);for(const x of[48.5,50.5]){box(.05,2,.05,0x555555,x,2.4,-4);box(.8,.1,.4,0x333333,x,1.35,-4)}
+const dome=new THREE.Mesh(new THREE.SphereGeometry(2,10,6,0,PI*2,0,PI/2),new THREE.MeshStandardMaterial({color:0xb8243a,wireframe:true}));dome.position.set(50,0,9);scene.add(dome);solid(48.2,7.2,51.8,10.8);
+box(5,.09,5,0xd6d6d6,41,.05,9);box(5,.1,.1,0xffffff,41,.06,9);box(.1,.1,5,0xffffff,41,.06,9);
+const plb=label('Playground','#8f6ac8');plb.position.set(46,4.5,-6);scene.add(plb);
+sph(.28,0xe2795b,45,.28,4.6);
+person('ava',{x:44,z:4,ry:PI/2,s:.62,skin:0xf0c4a0,hair:0xc9963f,shirt:0x8f6ac8,pants:0x2f4a7a,style:'long',name:'Ava',reach:3.4});
+person('mateo',{x:46,z:4,ry:-PI/2,s:.62,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x2f8fa3,pants:0x444444,name:'Mateo',reach:2.6});
+/* teachers' lounge */
+const LW=0xe9dcc4;box(14,.12,14,0xcbb89a,-45,.06,3);
+wall(-52,-4,-38,-4,LW);wall(-52,10,-38,10,LW);wall(-52,-4,-52,10,LW);wall(-38,-4,-38,.8,LW);wall(-38,5.2,-38,10,LW);
+const llb=label("Teachers' Lounge",'#6b4a33');llb.position.set(-36.4,4,3);scene.add(llb);
+box(4,.9,2,0xa8714a,-46.5,.45,7);solid(-48.5,6,-44.5,8);box(1.4,1.1,.8,0x777777,-50.8,.55,-2.8);box(.4,.5,.4,0x222222,-50.8,1.35,-2.8);
+box(1,1.9,1,0xf4f4f4,-51,.95,8.6);solid(-51.5,8.1,-50.5,9.1);
+plane(3.4,1.6,sign([['3rd Grade PLC','800 54px Nunito, sans-serif',60],['Data · Goals · Next steps','700 30px Nunito, sans-serif',125]],'#ffffff','#6b4a33',512,180),-51.65,2.2,3,PI/2);
+person('brooks',{x:-43,z:3,ry:PI/2,skin:0x6e4a33,hair:0x1d1d1d,shirt:0x6b4a33,pants:0x2f2f3a,name:'Mr. Brooks'});
+person('kim',{x:-48,z:4.4,ry:PI/2,skin:0xf0c4a0,hair:0x1d1d1d,shirt:0x3f8f4a,pants:0x3a3a4a,style:'bun',glasses:1,name:'Ms. Kim'});
+/* teaching spot */
+const spot=new THREE.Group();const ring=add(new THREE.TorusGeometry(1.1,.08,8,40),0xf2b632,0,.15,0,spot,{emissive:0xf2b632,emissiveIntensity:.6});ring.rotation.x=PI/2;
+spot.position.set(-26,0,-15);scene.add(spot);const sl=label('Teaching Spot','#3f8f4a');sl.position.y=2.2;spot.add(sl);
+people.spot=Object.assign(spot,{pid:'spot',reach:2.4});
+const marker=add(new THREE.OctahedronGeometry(.35),0xf2b632,0,0,0,scene,{emissive:0xf2b632,emissiveIntensity:.7});
+
+/* ---------- Frog Baby ---------- */
+const P=new THREE.Group(),SK=0xf3c9a8,HR=0x5b3a26,RD=0xb5212f;
+const legs=[],arms=[];
+for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.24,.62,0);cyl(.18,.18,.4,RD,0,-.25,0,l);const sh=sph(.21,0x7a1f2b,0,-.5,.06,l);sh.scale.set(1,.65,1.35);P.add(l);legs.push(l)}
+const belly=sph(.62,RD,0,1.02,0,P);belly.scale.set(1,1.05,.9);
+const shirt=sph(.5,0xffffff,0,1.45,0,P);shirt.scale.set(1.05,.6,.9);
+box(.75,.4,.12,RD,0,1.45,.36,P);for(const s of[-1,1]){const st=box(.14,.62,.1,RD,s*.3,1.62,.32,P);st.rotation.z=s*.15;sph(.06,0xe0a83a,s*.27,1.38,.43,P)}
+box(.42,.3,.05,0xa31d2a,0,1.02,.56,P);
+for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.55,1.55,0);const ar=cyl(.12,.12,.55,SK,s*.08,-.28,0,a);ar.rotation.z=s*.25;cyl(.16,.16,.18,0xffffff,0,-.02,0,a);sph(.15,SK,s*.15,-.58,0,a);P.add(a);arms.push(a)}
+const headG=new THREE.Group();headG.position.y=2.2;P.add(headG);
+sph(.74,SK,0,0,0,headG);
+const hair=add(new THREE.SphereGeometry(.79,32,16,0,PI*2,0,PI*.5),HR,0,.05,-.05,headG);hair.rotation.x=-.32;
+sph(.27,HR,0,.82,-.1,headG);
+const starShape=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.11:.26,a=i/10*PI*2+PI/2;i?starShape.lineTo(Math.cos(a)*r,Math.sin(a)*r):starShape.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+const star=add(new THREE.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2}),0xf6c445,0,1.18,-.12,headG,{emissive:0xf2b632,emissiveIntensity:.8});
+const glow=new THREE.PointLight(0xffd36b,.6,4);glow.position.set(0,1.2,0);headG.add(glow);
+for(const s of[-1,1]){sph(.15,SK,s*.74,-.02,0,headG);const e=add(new THREE.TorusGeometry(.095,.026,8,16,PI),0x3a2516,s*.25,.02,.69,headG);e.rotation.x=-.12;
+ const ck=sph(.12,0xf2a0a0,s*.42,-.17,.58,headG);ck.scale.set(1,.65,.4)}
+sph(.06,0xe9b08f,0,-.08,.74,headG);
+const mouth=add(new THREE.TorusGeometry(.17,.03,8,20,PI),0x7a3b2e,0,-.22,.68,headG);mouth.rotation.z=PI;mouth.rotation.x=.2;
+P.position.set(0,0,68);P.rotation.y=PI;scene.add(P);
+/* frog friend */
+const F=new THREE.Group();const fb=sph(.45,0x4fae55,0,.42,0,F);fb.scale.set(1.1,.85,1);const fbl=sph(.32,0xa5d98a,0,.36,.2,F);fbl.scale.set(1,.8,.6);
+for(const s of[-1,1]){sph(.17,0x4fae55,s*.24,.78,.08,F);sph(.12,0xffffff,s*.24,.82,.2,F);sph(.06,0x222222,s*.24,.83,.3,F);const ck=sph(.07,0xf2a0a0,s*.33,.5,.36,F);ck.scale.z=.4}
+const fm=add(new THREE.TorusGeometry(.14,.025,8,16,PI),0x2a5a35,0,.5,.41,F);fm.rotation.z=PI;
+F.position.set(1.4,0,70);scene.add(F);
+
+/* ---------- HUD ---------- */
+$('#doms').innerHTML=Object.entries(DOM).map(([k,[n,c,it,full]])=>`<div class="dom" title="${it}: ${full}"><span>${n} <small>${it}</small></span><span class="bar"><i id="d-${k}" style="background:${c}"></i></span><span id="v-${k}">0%</span></div>`).join('');
+const total=()=>{let a=0,b=0;for(const k in score){a+=score[k];b+=max[k]}return Math.round(a/b*100)};
+const level=p=>p<20?'Teacher Candidate':p<40?'Student Teacher':p<60?'Developing Teacher':p<80?'Confident Teacher':'Classroom Ready';
+function hud(){const p=total();$('#pct').textContent=p+'%';$('#bigbar').style.width=p+'%';$('#lvl').textContent=level(p);
+ for(const k in score){const v=Math.round(score[k]/max[k]*100);$('#d-'+k).style.width=v+'%';$('#v-'+k).textContent=v+'%'}
+ $('#steps').innerHTML=STAGES.map((s,i)=>`<li class="${i<stage?'done':i===stage?'now':''}">${s.short}</li>`).join('');
+ const s=STAGES[stage];$('#goaltxt').textContent=s?s.goal+(s.multi?` (${met.size}/3)`:''):'Journey complete'}
+function toast(t,r){const d=document.createElement('div');d.className='toast'+(r?' r':'');d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),2700)}
+const targetId=()=>{const s=STAGES[stage];if(!s)return null;if(s.multi){let best=null,bd=1e9;for(const id of s.multi)if(!met.has(id)){const d=people[id].position.distanceTo(P.position);if(d<bd){bd=d;best=id}}return best}return s.target};
+
+/* ---------- sound ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('stj-mute')==='1'}catch(e){}
+const SEQ={talk:[[660,.07],[880,.06]],good:[[523,.09],[659,.09],[784,.18]],ok:[[440,.12],[494,.16]],bad:[[330,.14],[247,.24]],stage:[[523,.08],[659,.08],[784,.08],[1047,.24]],win:[[523,.12],[659,.12],[784,.12],[1047,.14],[784,.1],[1047,.45]],step:[[150,.035]]};
+function sfx(k){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+ let tt=AC.currentTime+.01;for(const [f,d] of SEQ[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'triangle':k==='step'?'square':'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(k==='step'?.012:.12,tt+.012);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(AC.destination);o.start(tt);o.stop(tt+d+.03);tt+=d*.9}}
+const sndBtn=$('#snd');const sndTxt=()=>sndBtn.textContent=muted?'Sound off':'Sound on';sndTxt();
+sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('stj-mute',muted?'1':'0')}catch(e){}sndTxt();sfx('talk')};
+
+/* ---------- dialogue ---------- */
+let dlg=null;
+function portrait(id){const n=NAMES[id]||NAMES.spot,p=$('#por');if(id==='me'){p.style.background='#fff';p.innerHTML='<img src="assets/face.jpg" alt="">'}else{p.style.background=n[2];p.textContent=n[0].replace(/^(Ms\.|Mrs\.|Dr\.)\s/,'')[0]}}
+function openDlg(key,id,done){const d=S[key];dlg={lines:d.lines,i:0,id,done,mode:'line'};$('#dlg').style.display='grid';$('#prompt').style.display='none';sfx('talk');show()}
+function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';f&&f();return}
+ const n=NAMES[dlg.id];portrait(dlg.id);$('#who').innerHTML='';$('#who').append(n[0]);const sm=document.createElement('small');sm.textContent=n[1];$('#who').append(sm);
+ $('#say').textContent=L.t;$('#fb').style.display='none';dlg.mode=L.c?'choice':'line';
+ if(L.c){const o=L.c.map((c,i)=>i).sort(()=>Math.random()-.5);dlg.order=o;$('#ch').innerHTML=o.map((ix,k)=>`<button data-i="${ix}"><b>${k+1}</b></button>`).join('');
+  [...$('#ch').children].forEach((b,k)=>b.append(L.c[o[k]][0]));$('#next').style.display='none'}
+ else{$('#ch').innerHTML='';$('#next').style.display='inline-block';$('#next').textContent=dlg.i===dlg.lines.length-1?'Finish':'Continue'}}
+function choose(ix){if(!dlg||dlg.mode!=='choice')return;const c=dlg.lines[dlg.i].c[ix];score[c[1]]+=c[2];hud();
+ const fb=$('#fb');fb.className=c[2]>=3?'':'low';fb.innerHTML=`<em>+${c[2]} ${DOM[c[1]][0]} · ${DOM[c[1]][2]}</em>`;fb.append(c[3]);fb.style.display='block';$('#ch').innerHTML='';
+ $('#say').textContent='You: '+c[0];portrait('me');$('#next').style.display='inline-block';$('#next').textContent='Continue';dlg.mode='fb';
+ toast(`+${c[2]} ${DOM[c[1]][0]}`,c[2]<3);sfx(c[2]>=3?'good':c[2]?'ok':'bad')}
+function advance(){if(!dlg||dlg.mode==='choice')return;dlg.i++;show()}
+$('#ch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)});
+$('#next').addEventListener('click',advance);
+
+function nextStage(){stage++;hud();const s=STAGES[stage];if(!s)return;toast('New goal: '+s.goal);sfx('stage');
+ if(s.id==='parent'){people.carter.position.set(15.6,0,-17.5);people.carter.rotation.y=PI*.75;people.carter.base=PI*.75}
+ if(s.id==='final'){const p=total();S.final={lines:[
+  {t:"Come in! Mrs. Carter, Mr. Brooks, Ms. Patel, and Mrs. Hernandez all stopped by to tell me about your day."},
+  {t:`Your Teacher Gauge is at ${p}%. That puts you at the "${level(p)}" level.`},
+  {t:p>=70?"You led with safety, built relationships, planned with intention, and partnered with families. You are ready to step into your own classroom.":"You've grown so much today. Look at the areas on your gauge that are lowest and set one goal for each. Every great teacher started exactly here."},
+  {t:"Congratulations. Welcome to the profession."}]}}}
+function interact(){if(dlg){advance();return}const n=near;if(!n)return;const id=n.pid,s=STAGES[stage];
+ if(s&&s.multi&&s.multi.includes(id)&&!met.has(id)){face(n);openDlg(id,id,()=>{met.add(id);hud();if(met.size===3)nextStage()});return}
+ if(s&&s.target===id){face(n);openDlg(s.dlg,id,()=>{if(s.id==='final'){stage++;hud();sfx('win');setTimeout(cert,400)}else nextStage()});return}
+ if(id==='spot'){toast('Not yet. Follow your next goal first.',1);return}
+ const lines=IDLE[id]||IDLE.kid;const i=(n.ci=(n.ci||0)+1)%lines.length;face(n);
+ dlg={lines:[{t:lines[i]}],i:0,id:NAMES[id]?id:'kid',mode:'line'};if(!NAMES[id])NAMES.kid=['Student','3rd grader','#6aa2c8'];
+ $('#dlg').style.display='grid';$('#prompt').style.display='none';show()}
+function face(n){if(n.pid==='spot')return;const d=P.position.clone().sub(n.position);n.rotation.y=Math.atan2(d.x,d.z)}
+
+/* ---------- certificate ---------- */
+const certName=()=>$('#nm').value.trim()||'Frog Baby';
+function cert(){const p=total();$('#cname').textContent=certName();
+ $('#cert h1').textContent=p>=70?'Ready for the Classroom':'Growing Toward the Classroom';
+ $('#cline').textContent=`completed the Cardinal Creek Elementary virtual student teaching journey with a Teacher Gauge of ${p}% (${level(p)}).`;
+ $('#cdoms').innerHTML=Object.entries(DOM).map(([k,[n,c,it]])=>`<div class="dom"><span>${n} <small>${it}</small></span><span class="bar"><i style="background:${c};width:${Math.round(score[k]/max[k]*100)}%"></i></span><span>${Math.round(score[k]/max[k]*100)}%</span></div>`).join('');
+ $('#cdate').textContent='Practice simulation · '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+ playing=false;$('#cert').hidden=false;document.body.classList.remove('playing')}
+const loadImg=src=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function wrap(g,text,x,y,w,lh){let line='';for(const word of text.split(' ')){const t=line?line+' '+word:word;if(g.measureText(t).width>w&&line){g.fillText(line,x,y);y+=lh;line=word}else line=t}g.fillText(line,x,y);return y}
+function starPath(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=i/10*PI*2-PI/2;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fill()}
+async function certCanvas(){
+ try{await Promise.all([document.fonts.load('800 100px "Baloo 2"'),document.fonts.load('800 40px Nunito'),document.fonts.load('700 40px Nunito')])}catch(e){}
+ const c=document.createElement('canvas');c.width=2200;c.height=1700;const g=c.getContext('2d');const p=total();
+ const B='"Baloo 2", Nunito, sans-serif',N='Nunito, sans-serif';
+ g.fillStyle='#fffaf0';g.fillRect(0,0,2200,1700);
+ g.strokeStyle='#b8243a';g.lineWidth=28;g.strokeRect(50,50,2100,1600);g.strokeStyle='#f2b632';g.lineWidth=6;g.strokeRect(96,96,2008,1508);
+ for(const [x,y] of [[96,96],[2104,96],[96,1604],[2104,1604]]){g.fillStyle='#6fb35a';g.beginPath();g.arc(x,y,36,0,PI*2);g.fill();g.fillStyle='#f2b632';starPath(g,x,y,20)}
+ g.textAlign='left';g.textBaseline='alphabetic';
+ g.fillStyle='#3f8f4a';g.font=`800 50px ${N}`;g.fillText('Virtual Practicum Certificate',200,250);
+ g.fillStyle='#b8243a';let fs=124;do{g.font=`800 ${fs}px ${B}`;fs-=4}while(g.measureText('Certificate of Completion').width>1180&&fs>60);g.fillText('Certificate of Completion',200,385);
+ g.fillStyle='#3a2a1f';g.font=`600 44px ${N}`;g.fillText('This certifies that',200,480);
+ g.font=`800 112px ${B}`;let nm=certName();while(g.measureText(nm).width>1150&&nm.length>3)nm=nm.slice(0,-1);g.fillText(nm,200,620);
+ g.fillStyle='#f2b632';g.fillRect(200,648,Math.max(1150,Math.min(1150,g.measureText(nm).width)),7);
+ g.fillStyle='#3a2a1f';g.font=`600 38px ${N}`;
+ wrap(g,`has completed the Student Teaching Journey at Cardinal Creek Elementary, a virtual practicum simulation for Ball State preservice teachers, earning a Teacher Gauge of ${p}% at the "${level(p)}" level.`,200,730,1150,56);
+ let y=960;g.font=`800 32px ${N}`;g.fillStyle='#8a7360';g.fillText('Teaching competencies (InTASC aligned)',200,y);y+=60;
+ for(const [k,[n,col,it]] of Object.entries(DOM)){const v=Math.round(score[k]/max[k]*100);
+  g.fillStyle='#3a2a1f';g.font=`800 32px ${N}`;g.fillText(n,200,y);g.fillStyle='#a8927d';g.font=`700 24px ${N}`;g.fillText(it,200+g.measureText(n).width*1.32+16,y);
+  g.fillStyle='#efe3cc';g.fillRect(640,y-24,560,24);g.fillStyle=col;g.fillRect(640,y-24,560*v/100,24);
+  g.fillStyle='#3a2a1f';g.font=`800 30px ${N}`;g.fillText(v+'%',1225,y);y+=62}
+ const img=await loadImg('assets/cheer.jpg');
+ if(img){g.save();g.beginPath();g.roundRect?g.roundRect(1430,230,560,472,36):g.rect(1430,230,560,472);g.clip();g.drawImage(img,1430,230,560,472);g.restore()}
+ g.fillStyle='#b8243a';g.beginPath();g.arc(1710,920,140,0,PI*2);g.fill();g.strokeStyle='#f2b632';g.lineWidth=10;g.beginPath();g.arc(1710,920,124,0,PI*2);g.stroke();
+ g.textAlign='center';g.fillStyle='#fff';g.font=`800 96px ${B}`;g.fillText(p+'%',1710,945);g.font=`800 26px ${N}`;g.fillText('Teacher Gauge',1710,995);
+ g.fillStyle='#3f8f4a';g.font=`800 40px ${B}`;g.fillText(level(p),1710,1120);
+ g.fillStyle='#8a7360';g.font=`700 28px ${N}`;g.fillText(`${STAGES.length} of ${STAGES.length} scenes completed`,1710,1165);
+ g.strokeStyle='#3a2a1f';g.lineWidth=3;g.textAlign='left';g.font=`700 26px ${N}`;g.fillStyle='#8a7360';
+ for(const [x,w,t] of [[200,620,'Candidate signature'],[900,620,'Instructor or supervisor signature'],[1600,400,'Date']]){g.beginPath();g.moveTo(x,1462);g.lineTo(x+w,1462);g.stroke();g.fillText(t,x,1500)}
+ g.fillStyle='#3a2a1f';g.font=`700 34px ${N}`;g.fillText(new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),1600,1445);
+ g.textAlign='center';g.fillStyle='#a8927d';g.font=`600 24px ${N}`;g.fillText('Practice simulation for teacher preparation. Not an official licensure or university credential.',1100,1570);
+ return c}
+const fname=ext=>'Student Teaching Certificate - '+(certName().replace(/[^\p{L}\p{N} ]/gu,'').trim()||'Frog Baby')+'.'+ext;
+const cmsg=t=>$('#cmsg').textContent=t;
+async function getDL(){try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}}
+function showImg(c,why){$('#cimg').src=c.toDataURL('image/png');$('#cimg').hidden=false;cmsg(why+' Your certificate is shown below: right-click or long-press it to save, then print.');$('#cimg').scrollIntoView({behavior:'smooth'})}
+async function saveFile(c,ext){const dl=await getDL();
+ let data;if(ext==='pdf'){if(!window.jspdf){showImg(c,'The PDF tool did not load.');return}const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'in',format:'letter'});doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,11,8.5);data=doc.output('blob')}
+ else data=await new Promise(r=>c.toBlob(r,'image/png'));
+ if(!dl){if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=fname(ext);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);cmsg(ext==='pdf'?'Downloaded. Open the PDF and print it on letter paper, landscape.':'Image downloaded.');return}
+  showImg(c,'Downloads are not available in this view.');return}
+ try{await dl.save({filename:fname(ext),data});cmsg(ext==='pdf'?'Saved. Open the PDF and print it on letter paper, landscape.':'Image saved.')}
+ catch(e){if(e&&e.code==='declined')cmsg('Download canceled.');else if(e&&e.code==='rate_limited')cmsg('One moment, then try again.');else showImg(c,'The download could not be completed here.')}}
+const doSave=ext=>async()=>{cmsg('Preparing your certificate...');try{await saveFile(await certCanvas(),ext)}catch(e){cmsg('Something went wrong making the file. Please try again.')}};
+$('#pdf').onclick=doSave('pdf');$('#png').onclick=doSave('png');
+$('#again').onclick=()=>location.reload();
+
+/* ---------- input ---------- */
+const keys={};const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+let playing=false;
+addEventListener('keydown',e=>{if(!playing)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}
+ if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();if(!e.repeat)interact()}
+ if(dlg&&dlg.mode==='choice'&&/^Digit[1-3]$/.test(e.code)){const k=+e.code.slice(5)-1;if(dlg.order[k]!=null)choose(dlg.order[k])}});
+addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>keys[k]=0))});
+$('#talk').addEventListener('click',interact);
+$('#play').onclick=()=>{sfx('stage');sndBtn.hidden=false;$('#start').hidden=true;['#hud','#goal','#keys'].forEach(s=>$(s).hidden=false);playing=true;document.body.classList.add('playing');hud();room('Schoolyard')};
+$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#play').click()});
+
+/* ---------- loop ---------- */
+const blocked=(x,z)=>{const r=.7;if(x<-62||x>62||z<-58||z>79)return true;for(const b of col)if(x>b.x1-r&&x<b.x2+r&&z>b.z1-r&&z<b.z2+r)return true;return false};
+const zones=[['Main Office',-30,6,-4,20],["Principal's Office",4,6,30,20],["Mrs. Carter's 3rd Grade Classroom",-30,-36,-4,6],['Library · Family Conference Room',4,-36,30,6],['Main Hallway',-4,-36,4,20.4],['Playground',36,-7,56,13],["Teachers' Lounge",-52,-4,-38,10]];
+let curRoom='',rt;function room(n){if(n===curRoom)return;curRoom=n;const r=$('#room');r.textContent=n;r.style.opacity=1;clearTimeout(rt);rt=setTimeout(()=>r.style.opacity=0,1800)}
+let lastStep=0,near=null,started=false,t=0,last=performance.now();const camPos=new THREE.Vector3(0,14,82),look=new THREE.Vector3();
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
+ let vx=(keys.right?1:0)-(keys.left?1:0),vz=(keys.down?1:0)-(keys.up?1:0);const moving=playing&&!dlg&&(vx||vz);
+ if(moving){const l=Math.hypot(vx,vz);vx/=l;vz/=l;const sp=7.5*dt,nx=P.position.x+vx*sp,nz=P.position.z+vz*sp;
+  if(!blocked(nx,P.position.z))P.position.x=nx;if(!blocked(P.position.x,nz))P.position.z=nz;
+  const ty=Math.atan2(vx,vz);let d=ty-P.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));P.rotation.y+=d*Math.min(1,dt*12)}
+ const sw=moving?Math.sin(t*11):0;if(moving&&t-lastStep>.29){lastStep=t;sfx('step')}legs[0].rotation.x=sw*.6;legs[1].rotation.x=-sw*.6;arms[0].rotation.x=-sw*.5;arms[1].rotation.x=sw*.5;
+ P.position.y=moving?Math.abs(Math.sin(t*11))*.12:0;headG.rotation.z=moving?0:Math.sin(t*1.6)*.04;star.rotation.y=t*1.5;
+ const back=new THREE.Vector3(Math.sin(P.rotation.y)*-1.6+1,0,Math.cos(P.rotation.y)*-1.6+.4).add(P.position);
+ const fd=F.position.distanceTo(back);if(fd>.3){F.position.lerp(back,Math.min(1,dt*4));F.position.y=Math.abs(Math.sin(t*9))*.35}else F.position.y*=.8;
+ F.lookAt(P.position.x,F.position.y,P.position.z);
+ for(const id in people){const g=people[id];if(id==='spot'||!g.base&&g.base!==0)continue;if(id.startsWith('kid')||NAMES[id])g.position.y=Math.abs(Math.sin(t*2+g.position.x))*.03}
+ /* proximity */
+ near=null;let nd=1e9;for(const id in people){const g=people[id],d=Math.hypot(g.position.x-P.position.x,g.position.z-P.position.z);if(d<g.reach&&d<nd){nd=d;near=g}}
+ const pr=$('#prompt');if(playing&&!dlg&&near){const id=near.pid,tid=targetId();const nm=id==='spot'?'start teaching':'talk to '+(NAMES[id]?NAMES[id][0]:'student');
+  pr.innerHTML='<kbd>Space</kbd>';pr.append((id===tid?'':'')+nm[0].toUpperCase()+nm.slice(1));pr.style.display='block'}else pr.style.display='none';
+ /* marker + arrow */
+ const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.position.set(g.position.x,(tid==='spot'?2.9:g.scale.x<1?3:3.9)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
+  const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z;$('#arrow').style.transform=`rotate(${Math.atan2(dx,-dz)}rad)`;$('#arrow').style.opacity=Math.hypot(dx,dz)<4?.35:1}else marker.visible=false;
+ ring.scale.setScalar(1+Math.sin(t*3)*.08);
+ /* zones */
+ if(playing){const px=P.position.x,pz=P.position.z;let z='Schoolyard';for(const [n,a,b,c,d] of zones)if(px>a&&px<c&&pz>b&&pz<d){z=n;break}room(z);
+  if(!started&&pz<45){started=true;toast('Your student teaching journey begins!')}}
+ /* camera */
+ const inside=(P.position.z<20.5&&P.position.z>-36&&Math.abs(P.position.x)<30)||(P.position.x<-38&&P.position.x>-52&&P.position.z>-4&&P.position.z<10);const off=inside?new THREE.Vector3(0,15,10.5):new THREE.Vector3(0,11,15);
+ camPos.lerp(off.add(P.position),Math.min(1,dt*3));if(!playing){camPos.set(Math.sin(t*.15)*30,16,70+Math.cos(t*.15)*12)}
+ cam.position.copy(camPos);look.lerp(playing?P.position.clone().add(new THREE.Vector3(0,1.2,0)):new THREE.Vector3(0,2,30),Math.min(1,dt*5));cam.lookAt(look);
+ sun.position.set(P.position.x+25,45,P.position.z+20);sun.target.position.copy(P.position);
+ renderer.render(scene,cam);requestAnimationFrame(loop)}
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+hud();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
