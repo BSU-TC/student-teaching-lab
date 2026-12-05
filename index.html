@@ -454,6 +454,7 @@ const kidColors=[[0xe2795b,0x2f4a7a],[0x3f8f4a,0x6b4a33],[0xd79b1f,0x2f4a7a],[0x
 const skins=[0xf3c9a8,0xd9a37c,0x9c6a45,0xf0c4a0,0x6e4a33];const hairs=[0x3a2516,0x1d1d1d,0x8a5a2b,0xc9963f];
 const people={};const deskX=[-21,-17,-13,-9],deskZ=[-23,-18.5,-14,-9.5];
 const named={'1,2':'maya','2,0':'leo','3,1':'jordan'};
+const KIDLOOK={maya:{skin:0xd9a37c,hair:0x3a2516,style:'long',shirt:0xe8826a,collar:0xe8826a,pants:0x5f7fa8,shoe:0xf2f2f2},leo:{skin:0xf3c9a8,hair:0x9a6a3a,style:'',shirt:0xe08a2e,collar:0xe08a2e,pants:0x2c3a5a,shoe:0xc0392b},jordan:{skin:0x5a3a28,hair:0x1d1d1d,style:'',shirt:0xc9962e,collar:0xc9962e,pants:0x8a8a8a,shoe:0x2f4fb8}};
 /* ---------- people ---------- */
 function person(id,o){const g=new THREE.Group(),sc=o.s||1;
  for(const k of[-1,1]){cyl(.18,.18,.45,o.pants,k*.24,.38,0,g);const sh=sph(.21,o.shoe||0x3a2a22,k*.24,.13,.06,g);sh.scale.set(1,.65,1.35)}
@@ -479,10 +480,10 @@ function person(id,o){const g=new THREE.Group(),sc=o.s||1;
 deskX.forEach((x,i)=>deskZ.forEach((z,j)=>{box(1.5,.08,1.1,0xe9c88f,x,.78,z);for(const a of[-.6,.6])for(const b of[-.4,.4])box(.08,.76,.08,0x777,x+a,.38,z+b);
  box(.9,.08,.9,0x2f8fa3,x+1.3,.45,z);solid(x-.8,z-.6,x+.8,z+.6);
  const id=named[i+','+j],k=kidColors[(i*4+j)%6];
- person(id||'kid'+i+j,{x:x+1.55,z,ry:-PI/2,s:.9,skin:skins[(i+j*2)%5],hair:hairs[(i*3+j)%4],shirt:k[0],pants:k[1],style:['','long','pony','bun'][(i+j)%4],name:id?NAMES[id][0]:null,reach:2.9})}));
-person('rivera',{x:-18,z:13,ry:PI/2,skin:0xd9a37c,hair:0x1d1d1d,shirt:0xd97a3a,pants:0x2f3a4a,style:'long',name:'Ms. Rivera',reach:4.8,s:1.06});
+ person(id||'kid'+i+j,Object.assign({x:x+1.55,z,ry:-PI/2,s:.9,skin:skins[(i+j*2)%5],hair:hairs[(i*3+j)%4],shirt:k[0],pants:k[1],style:['','long','pony','bun'][(i+j)%4],name:id?NAMES[id][0]:null,reach:2.9},KIDLOOK[id]||{}))}));
+person('rivera',{x:-18,z:13,ry:PI/2,name:'Ms. Rivera',reach:4.8,s:1.06,skin:0xd9a37c,hair:0x2a1a12,style:'pony',shirt:0xb0582e,collar:0xb0582e,pants:0x4f4a45,shoe:0x3a2420});
 person('thompson',{x:19.6,z:13,ry:-PI/2,skin:0x7a4a32,hair:0x9a9a9a,beard:0xb8b8b8,shirt:0x2f3f7a,collar:0xc9dcf2,tie:0x7a1f2b,pants:0xc8a77a,shoe:0x7a4a2a,name:'Dr. Thompson',s:1.06});
-person('carter',{x:-8.5,z:-1.5,ry:PI/2,skin:0xf3c9a8,hair:0x8a5a2b,shirt:0x2f8fa3,pants:0x3a3a4a,style:'long',glasses:1,name:'Mrs. Carter',s:1.06});
+person('carter',{x:-8.5,z:-1.5,ry:PI/2,name:'Mrs. Carter',s:1.06,skin:0xf3c9a8,hair:0x7a4a2a,style:'long',glasses:1,shirt:0x2f6f86,collar:0xf1e3c8,pants:0x262f4a,shoe:0x6b4a2a});
 person('hernandez',{x:21.2,z:-14.6,ry:-PI/2,skin:0xd9a37c,hair:0x3a2516,shirt:0xb8243a,pants:0x2f3a4a,style:'long',name:'Mrs. Hernandez',s:1.06});
 /* library */
 cyl(2,2,.12,0xa8714a,18,1,-15);cyl(.25,.3,1,0x6b4a33,18,.5,-15);solid(16.2,-16.8,19.8,-13.2);
@@ -492,8 +493,8 @@ for(let i=0;i<3;i++){box(.9,2.4,3.4,0x8a5a3b,29.1,1.2,-30+i*5);solid(28.6,-31.7+
 plane(4,1.4,sign([['Family Partnership Day','800 52px Nunito, sans-serif',70]],'#d79b1f','#fff',600,140),17,2.4,5.65,PI);
 /* library IEP table */
 cyl(1.6,1.6,.12,0xa8714a,12,1,-27);cyl(.25,.3,1,0x6b4a33,12,.5,-27);solid(10.4,-28.6,13.6,-25.4);
-person('patel',{x:12,z:-29.4,ry:PI,skin:0xc98f6a,hair:0x1d1d1d,shirt:0x2f6f8f,pants:0x3a3a4a,style:'bun',name:'Ms. Patel',reach:4.4,s:1.06});
-person('davis',{x:14.5,z:-27,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5a6b3a,pants:0x2f2f3a,name:'Mr. Davis',s:1.06});
+person('patel',{x:12,z:-29.4,ry:PI,name:'Ms. Patel',reach:4.4,s:1.06,skin:0xc98f6a,hair:0x1d1d1d,style:'bun',shirt:0x8a8a8a,collar:0x2e4a48,pants:0x1e1e22,shoe:0x5a4030});
+person('davis',{x:14.5,z:-27,ry:-PI/2,name:'Mr. Davis',s:1.06,skin:0x5a3a28,hair:0x1d1d1d,shirt:0x5e1f2b,collar:0x5e1f2b,pants:0x6e6e6e,shoe:0x1e1e1e});
 /* playground */
 box(18,.08,20,0xe8cf98,46,.04,3);
 box(1.6,2.6,1.6,0xe2795b,40,1.3,-3);solid(39.2,-3.8,40.8,-2.2);const sld=box(1.2,.15,4.2,0xf2b632,40,1.25,-.6);sld.rotation.x=-.5;
@@ -503,8 +504,8 @@ const dome=new THREE.Mesh(new THREE.SphereGeometry(2,10,6,0,PI*2,0,PI/2),new THR
 box(5,.09,5,0xd6d6d6,41,.05,9);box(5,.1,.1,0xffffff,41,.06,9);box(.1,.1,5,0xffffff,41,.06,9);
 const plb=label('Playground','#8f6ac8');plb.position.set(46,4.5,-6);scene.add(plb);
 sph(.28,0xe2795b,45,.28,4.6);
-person('ava',{x:43.6,z:4,ry:PI/2,s:.9,skin:0xf0c4a0,hair:0xc9963f,shirt:0x8f6ac8,pants:0x2f4a7a,style:'long',name:'Ava',reach:3.4});
-person('mateo',{x:46.4,z:4,ry:-PI/2,s:.9,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x2f8fa3,pants:0x444444,name:'Mateo',reach:2.6});
+person('ava',{x:43.6,z:4,ry:PI/2,s:.9,name:'Ava',reach:3.4,skin:0xf0c4a0,hair:0x1d1d1d,style:'long',shirt:0x8a5ab8,collar:0x8a5ab8,pants:0x6f8fb8,shoe:0x7a4ab8});
+person('mateo',{x:46.4,z:4,ry:-PI/2,s:.9,name:'Mateo',reach:2.6,skin:0xc98f6a,hair:0x1d1d1d,shirt:0x7fb0d8,collar:0x7fb0d8,pants:0x1e1e1e,shoe:0xf2f2f2});
 /* teachers' lounge */
 const LW=0xe9dcc4;box(14,.12,14,0xcbb89a,-45,.06,3);
 wall(-52,-4,-38,-4,LW);wall(-52,10,-38,10,LW);wall(-52,-4,-52,10,LW);wall(-38,-4,-38,.8,LW);wall(-38,5.2,-38,10,LW);
@@ -512,8 +513,8 @@ const llb=label("Teachers' Lounge",'#6b4a33');llb.position.set(-36.4,4,3);scene.
 box(4,.9,2,0xa8714a,-46.5,.45,7);solid(-48.5,6,-44.5,8);box(1.4,1.1,.8,0x777777,-50.8,.55,-2.8);box(.4,.5,.4,0x222222,-50.8,1.35,-2.8);
 box(1,1.9,1,0xf4f4f4,-51,.95,8.6);solid(-51.5,8.1,-50.5,9.1);
 plane(3.4,1.6,sign([['3rd Grade PLC','800 54px Nunito, sans-serif',60],['Data · Goals · Next steps','700 30px Nunito, sans-serif',125]],'#ffffff','#6b4a33',512,180),-51.65,2.2,3,PI/2);
-person('brooks',{x:-43,z:3,ry:PI/2,skin:0x6e4a33,hair:0x1d1d1d,shirt:0x6b4a33,pants:0x2f2f3a,name:'Mr. Brooks',s:1.06});
-person('kim',{x:-48,z:4.4,ry:PI/2,skin:0xf0c4a0,hair:0x1d1d1d,shirt:0x3f8f4a,pants:0x3a3a4a,style:'bun',glasses:1,name:'Ms. Kim',s:1.06});
+person('brooks',{x:-43,z:3,ry:PI/2,name:'Mr. Brooks',s:1.06,skin:0x6e4a33,hair:0x1d1d1d,beard:0x1d1d1d,shirt:0x6b4f3a,collar:0xc9dcf2,pants:0xc8b08a,shoe:0x6b3f22});
+person('kim',{x:-48,z:4.4,ry:PI/2,name:'Ms. Kim',s:1.06,skin:0xf0c4a0,hair:0x1d1d1d,style:'bun',glasses:1,shirt:0xc9a03a,collar:0xf5f5f0,pants:0x2c3a5a,shoe:0xf2f2f2});
 /* teaching spot */
 const spot=new THREE.Group();const ring=add(new THREE.TorusGeometry(1.1,.08,8,40),0xf2b632,0,.15,0,spot,{emissive:0xf2b632,emissiveIntensity:.6});ring.rotation.x=PI/2;
 spot.position.set(-26,0,-15);scene.add(spot);const sl=label('Teaching Spot','#3f8f4a');sl.position.y=2.2;spot.add(sl);
@@ -543,7 +544,9 @@ const mouth=add(new THREE.TorusGeometry(.17,.03,8,20,PI),0x7a3b2e,0,-.22,.68,hea
 P.position.set(0,0,68);P.rotation.y=PI;scene.add(P);
 
 /* ---------- illustrated cutouts for close-up conversations ---------- */
-const CUTOUTS={thompson:{src:'assets/people/thompson.webp',face:'assets/people/thompson-face.jpg',h:3.5}};
+const CUTOUTS={thompson:{h:3.5}};
+['carter','rivera','patel','brooks','kim','davis'].forEach(k=>CUTOUTS[k]={h:3.35});['maya','leo','jordan','ava','mateo'].forEach(k=>CUTOUTS[k]={h:2.45});
+for(const k in CUTOUTS)Object.assign(CUTOUTS[k],{src:`assets/people/${k}.webp`,face:`assets/people/${k}-face.jpg`});
 {const tl=new THREE.TextureLoader();for(const id in CUTOUTS){const c=CUTOUTS[id];
  const mat=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.04,side:THREE.DoubleSide,opacity:0});
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),mat);mesh.rotation.order='YXZ';mesh.scale.set(c.h*.5,c.h,1);mesh.visible=false;scene.add(mesh);c.mesh=mesh;
@@ -827,10 +830,13 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  const sw=moving?Math.sin(t*11):0;if(moving&&t-lastStep>.29){lastStep=t;sfx('step')}legs[0].rotation.x=sw*.6;legs[1].rotation.x=-sw*.6;arms[0].rotation.x=-sw*.5;arms[1].rotation.x=sw*.5;
  P.position.y=moving?Math.abs(Math.sin(t*11))*.12:0;headG.rotation.z=moving?0:Math.sin(t*1.6)*.04;star.rotation.y=t*1.5;
  for(const id in people){const g=people[id];if(id==='spot'||!g.base&&g.base!==0)continue;if(id.startsWith('kid')||NAMES[id])g.position.y=Math.abs(Math.sin(t*2+g.position.x))*.03}
- {const cu=convoT&&CUTOUTS[convoT.pid];if(cu&&cu.ready){const ms=cu.mesh;convoT.visible=false;ms.visible=true;ms.material.opacity=Math.min(1,ms.material.opacity+dt*3);
-  ms.position.set(convoT.position.x,0,convoT.position.z);const talking=t<talkUntil;let y=talking?Math.abs(Math.sin(t*6))*.035:0,tilt=0;
-  if(react&&t<react.until){const k=(react.until-t)/1.6;if(react.good)y=Math.abs(Math.sin(k*PI*3))*.28;else tilt=Math.sin(k*PI)*.07}
-  ms.position.y=y;ms.rotation.set(0,Math.atan2(cam.position.x-ms.position.x,cam.position.z-ms.position.z),tilt);ms.scale.y=cu.h*(1+(talking?Math.sin(t*3)*.006:0))}}
+ {const showSet=convoT&&!fp.active?Object.keys(CUTOUTS).filter(k=>people[k]&&CUTOUTS[k].ready&&(k===convoT.pid||people[k].position.distanceTo(convoT.position)<9)):[];
+  for(const k in CUTOUTS){const cu=CUTOUTS[k];if(!cu.mesh)continue;const on=showSet.includes(k);
+   if(!on){if(cu.mesh.visible){cu.mesh.visible=false;cu.mesh.material.opacity=0;if(people[k])people[k].visible=true}continue}
+   const g=people[k],ms=cu.mesh,sp=k===convoT.pid,talking=sp&&t<talkUntil;g.visible=false;ms.visible=true;ms.material.opacity=Math.min(1,ms.material.opacity+dt*3);
+   let y=talking?Math.abs(Math.sin(t*6))*.035:0,tilt=0;
+   if(sp&&react&&t<react.until){const kk=(react.until-t)/1.6;if(react.good)y=Math.abs(Math.sin(kk*PI*3))*.28;else tilt=Math.sin(kk*PI)*.07}
+   ms.position.set(g.position.x,y,g.position.z);ms.rotation.set(0,Math.atan2(cam.position.x-g.position.x,cam.position.z-g.position.z),tilt);ms.scale.y=cu.h*(1+(talking?Math.sin(t*3)*.006:Math.sin(t*1.7+g.position.x)*.004))}}
  if(convoT&&convoT.head){const h=convoT.head,talking=t<talkUntil;h.rotation.x=talking?Math.sin(t*7)*.07:0;convoT.mouth.scale.set(1,talking?1+Math.abs(Math.sin(t*15))*1.6:1,1);
   if(react&&t<react.until){const k=(react.until-t)/1.6;if(react.good){convoT.position.y=Math.abs(Math.sin(k*PI*3))*.3;h.rotation.z=0;convoT.mouth.scale.set(1.2,1.8,1)}else{h.rotation.z=Math.sin(k*PI)*.28;h.rotation.x=.08}}else h.rotation.z=0}
  /* proximity */
