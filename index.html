@@ -424,25 +424,33 @@ const skins=[0xf3c9a8,0xd9a37c,0x9c6a45,0xf0c4a0,0x6e4a33];const hairs=[0x3a2516
 const people={};const deskX=[-21,-17,-13,-9],deskZ=[-23,-18.5,-14,-9.5];
 const named={'1,2':'maya','2,0':'leo','3,1':'jordan'};
 /* ---------- people ---------- */
-function person(id,o){const g=new THREE.Group();
- for(const s of[-1,1])box(.3,.85,.32,o.pants,s*.18,.42,0,g);
- cyl(.4,.48,1.1,o.shirt,0,1.38,0,g);sph(.37,o.skin,0,2.28,0,g);
- const h=add(new THREE.SphereGeometry(.4,24,12,0,PI*2,0,PI*.55),o.hair,0,2.32,-.03,g);h.rotation.x=-.3;
- if(o.style==='bun')sph(.17,o.hair,0,2.72,-.18,g);if(o.style==='long')box(.74,.75,.22,o.hair,0,2.05,-.26,g);
- for(const s of[-1,1]){sph(.045,0x222222,s*.13,2.32,.34,g);const a=cyl(.11,.11,.85,o.shirt,s*.55,1.45,0,g);a.rotation.z=s*.12;sph(.12,o.skin,s*.6,1,0,g)}
- const m=add(new THREE.TorusGeometry(.1,.022,8,16,PI),0x7a3b2e,0,2.18,.34,g);m.rotation.z=PI;
- if(o.glasses)for(const s of[-1,1])add(new THREE.TorusGeometry(.09,.018,8,20),0x333333,s*.13,2.32,.36,g);
- g.scale.setScalar(o.s||1);g.position.set(o.x,0,o.z);g.rotation.y=o.ry||0;scene.add(g);
- if(o.name){const l=label(o.name,NAMES[id]&&NAMES[id][2]);l.position.y=3.2;l.scale.multiplyScalar(1/(o.s||1));g.add(l)}
- people[id]=Object.assign(g,{pid:id,reach:o.reach||3.4,base:o.ry||0});return g}
+function person(id,o){const g=new THREE.Group(),sc=o.s||1;
+ for(const k of[-1,1]){cyl(.18,.18,.45,o.pants,k*.24,.38,0,g);const sh=sph(.21,o.shoe||0x3a2a22,k*.24,.13,.06,g);sh.scale.set(1,.65,1.35)}
+ const b=sph(.6,o.shirt,0,1.02,0,g);b.scale.set(1,1.08,.9);
+ const col=sph(.38,o.collar||0xffffff,0,1.55,.05,g);col.scale.set(1.15,.45,1);
+ for(const k of[-1,1]){const a=cyl(.13,.13,.62,o.shirt,k*.63,1.22,0,g);a.rotation.z=k*.38;sph(.15,o.skin,k*.77,.95,0,g)}
+ const hg=new THREE.Group();hg.position.y=2.12;g.add(hg);
+ sph(.7,o.skin,0,0,0,hg);
+ const h=add(new THREE.SphereGeometry(.75,32,16,0,PI*2,0,PI*.5),o.hair,0,.05,-.05,hg);h.rotation.x=-.32;
+ if(o.style==='bun')sph(.26,o.hair,0,.8,-.14,hg);
+ if(o.style==='long'){const lh=sph(.7,o.hair,0,-.28,-.24,hg);lh.scale.set(1.06,1.12,.72)}
+ if(o.style==='pony'){sph(.2,o.hair,0,.3,-.78,hg);sph(.14,o.hair,0,.02,-.86,hg)}
+ for(const k of[-1,1]){sph(.14,o.skin,k*.7,-.02,0,hg);sph(.085,0x2a1d15,k*.24,.02,.64,hg);sph(.028,0xffffff,k*.24+.03,.06,.72,hg);
+  const ck=sph(.11,0xf2a0a0,k*.4,-.16,.56,hg);ck.scale.set(1,.65,.4)}
+ sph(.055,0xe0a585,0,-.08,.7,hg);
+ const m=add(new THREE.TorusGeometry(.13,.028,8,18,PI),0x7a3b2e,0,-.22,.64,hg);m.rotation.z=PI;m.rotation.x=.2;
+ if(o.glasses)for(const k of[-1,1])add(new THREE.TorusGeometry(.13,.022,8,24),0x333333,k*.24,.03,.7,hg);
+ g.scale.setScalar(sc);g.position.set(o.x,0,o.z);g.rotation.y=o.ry||0;scene.add(g);
+ if(o.name){const l=label(o.name,NAMES[id]&&NAMES[id][2]);l.position.y=3.45;l.scale.multiplyScalar(1/sc);g.add(l)}
+ people[id]=Object.assign(g,{pid:id,reach:o.reach||3.6,base:o.ry||0});return g}
 deskX.forEach((x,i)=>deskZ.forEach((z,j)=>{box(1.5,.08,1.1,0xe9c88f,x,.78,z);for(const a of[-.6,.6])for(const b of[-.4,.4])box(.08,.76,.08,0x777,x+a,.38,z+b);
- box(.9,.08,.9,0x2f8fa3,x+1.2,.45,z);solid(x-.8,z-.6,x+.8,z+.6);
+ box(.9,.08,.9,0x2f8fa3,x+1.3,.45,z);solid(x-.8,z-.6,x+.8,z+.6);
  const id=named[i+','+j],k=kidColors[(i*4+j)%6];
- person(id||'kid'+i+j,{x:x+1.25,z,ry:-PI/2,s:.62,skin:skins[(i+j*2)%5],hair:hairs[(i*3+j)%4],shirt:k[0],pants:k[1],style:(i+j)%3?'':'long',name:id?NAMES[id][0]:null,reach:2.6})}));
-person('rivera',{x:-18,z:13,ry:PI/2,skin:0xd9a37c,hair:0x1d1d1d,shirt:0xd97a3a,pants:0x2f3a4a,style:'long',name:'Ms. Rivera',reach:4.8});
-person('thompson',{x:19.6,z:13,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5c4a8f,pants:0x2f2f3a,style:'bun',glasses:1,name:'Dr. Thompson'});
-person('carter',{x:-8.5,z:-1.5,ry:PI/2,skin:0xf3c9a8,hair:0x8a5a2b,shirt:0x2f8fa3,pants:0x3a3a4a,style:'long',glasses:1,name:'Mrs. Carter'});
-person('hernandez',{x:21.2,z:-14.6,ry:-PI/2,skin:0xd9a37c,hair:0x3a2516,shirt:0xb8243a,pants:0x2f3a4a,style:'long',name:'Mrs. Hernandez'});
+ person(id||'kid'+i+j,{x:x+1.55,z,ry:-PI/2,s:.9,skin:skins[(i+j*2)%5],hair:hairs[(i*3+j)%4],shirt:k[0],pants:k[1],style:['','long','pony','bun'][(i+j)%4],name:id?NAMES[id][0]:null,reach:2.9})}));
+person('rivera',{x:-18,z:13,ry:PI/2,skin:0xd9a37c,hair:0x1d1d1d,shirt:0xd97a3a,pants:0x2f3a4a,style:'long',name:'Ms. Rivera',reach:4.8,s:1.06});
+person('thompson',{x:19.6,z:13,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5c4a8f,pants:0x2f2f3a,style:'bun',glasses:1,name:'Dr. Thompson',s:1.06});
+person('carter',{x:-8.5,z:-1.5,ry:PI/2,skin:0xf3c9a8,hair:0x8a5a2b,shirt:0x2f8fa3,pants:0x3a3a4a,style:'long',glasses:1,name:'Mrs. Carter',s:1.06});
+person('hernandez',{x:21.2,z:-14.6,ry:-PI/2,skin:0xd9a37c,hair:0x3a2516,shirt:0xb8243a,pants:0x2f3a4a,style:'long',name:'Mrs. Hernandez',s:1.06});
 /* library */
 cyl(2,2,.12,0xa8714a,18,1,-15);cyl(.25,.3,1,0x6b4a33,18,.5,-15);solid(16.2,-16.8,19.8,-13.2);
 for(const [x,z] of[[15.4,-15],[18,-17.6],[18,-12.4]])cyl(.45,.45,.6,0x3f8f4a,x,.3,z);
@@ -451,8 +459,8 @@ for(let i=0;i<3;i++){box(.9,2.4,3.4,0x8a5a3b,29.1,1.2,-30+i*5);solid(28.6,-31.7+
 plane(4,1.4,sign([['Family Partnership Day','800 52px Nunito, sans-serif',70]],'#d79b1f','#fff',600,140),17,2.4,5.65,PI);
 /* library IEP table */
 cyl(1.6,1.6,.12,0xa8714a,12,1,-27);cyl(.25,.3,1,0x6b4a33,12,.5,-27);solid(10.4,-28.6,13.6,-25.4);
-person('patel',{x:12,z:-29.4,ry:PI,skin:0xc98f6a,hair:0x1d1d1d,shirt:0x2f6f8f,pants:0x3a3a4a,style:'bun',name:'Ms. Patel',reach:4.4});
-person('davis',{x:14.5,z:-27,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5a6b3a,pants:0x2f2f3a,name:'Mr. Davis'});
+person('patel',{x:12,z:-29.4,ry:PI,skin:0xc98f6a,hair:0x1d1d1d,shirt:0x2f6f8f,pants:0x3a3a4a,style:'bun',name:'Ms. Patel',reach:4.4,s:1.06});
+person('davis',{x:14.5,z:-27,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5a6b3a,pants:0x2f2f3a,name:'Mr. Davis',s:1.06});
 /* playground */
 box(18,.08,20,0xe8cf98,46,.04,3);
 box(1.6,2.6,1.6,0xe2795b,40,1.3,-3);solid(39.2,-3.8,40.8,-2.2);const sld=box(1.2,.15,4.2,0xf2b632,40,1.25,-.6);sld.rotation.x=-.5;
@@ -462,8 +470,8 @@ const dome=new THREE.Mesh(new THREE.SphereGeometry(2,10,6,0,PI*2,0,PI/2),new THR
 box(5,.09,5,0xd6d6d6,41,.05,9);box(5,.1,.1,0xffffff,41,.06,9);box(.1,.1,5,0xffffff,41,.06,9);
 const plb=label('Playground','#8f6ac8');plb.position.set(46,4.5,-6);scene.add(plb);
 sph(.28,0xe2795b,45,.28,4.6);
-person('ava',{x:44,z:4,ry:PI/2,s:.62,skin:0xf0c4a0,hair:0xc9963f,shirt:0x8f6ac8,pants:0x2f4a7a,style:'long',name:'Ava',reach:3.4});
-person('mateo',{x:46,z:4,ry:-PI/2,s:.62,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x2f8fa3,pants:0x444444,name:'Mateo',reach:2.6});
+person('ava',{x:43.6,z:4,ry:PI/2,s:.9,skin:0xf0c4a0,hair:0xc9963f,shirt:0x8f6ac8,pants:0x2f4a7a,style:'long',name:'Ava',reach:3.4});
+person('mateo',{x:46.4,z:4,ry:-PI/2,s:.9,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x2f8fa3,pants:0x444444,name:'Mateo',reach:2.6});
 /* teachers' lounge */
 const LW=0xe9dcc4;box(14,.12,14,0xcbb89a,-45,.06,3);
 wall(-52,-4,-38,-4,LW);wall(-52,10,-38,10,LW);wall(-52,-4,-52,10,LW);wall(-38,-4,-38,.8,LW);wall(-38,5.2,-38,10,LW);
@@ -471,8 +479,8 @@ const llb=label("Teachers' Lounge",'#6b4a33');llb.position.set(-36.4,4,3);scene.
 box(4,.9,2,0xa8714a,-46.5,.45,7);solid(-48.5,6,-44.5,8);box(1.4,1.1,.8,0x777777,-50.8,.55,-2.8);box(.4,.5,.4,0x222222,-50.8,1.35,-2.8);
 box(1,1.9,1,0xf4f4f4,-51,.95,8.6);solid(-51.5,8.1,-50.5,9.1);
 plane(3.4,1.6,sign([['3rd Grade PLC','800 54px Nunito, sans-serif',60],['Data · Goals · Next steps','700 30px Nunito, sans-serif',125]],'#ffffff','#6b4a33',512,180),-51.65,2.2,3,PI/2);
-person('brooks',{x:-43,z:3,ry:PI/2,skin:0x6e4a33,hair:0x1d1d1d,shirt:0x6b4a33,pants:0x2f2f3a,name:'Mr. Brooks'});
-person('kim',{x:-48,z:4.4,ry:PI/2,skin:0xf0c4a0,hair:0x1d1d1d,shirt:0x3f8f4a,pants:0x3a3a4a,style:'bun',glasses:1,name:'Ms. Kim'});
+person('brooks',{x:-43,z:3,ry:PI/2,skin:0x6e4a33,hair:0x1d1d1d,shirt:0x6b4a33,pants:0x2f2f3a,name:'Mr. Brooks',s:1.06});
+person('kim',{x:-48,z:4.4,ry:PI/2,skin:0xf0c4a0,hair:0x1d1d1d,shirt:0x3f8f4a,pants:0x3a3a4a,style:'bun',glasses:1,name:'Ms. Kim',s:1.06});
 /* teaching spot */
 const spot=new THREE.Group();const ring=add(new THREE.TorusGeometry(1.1,.08,8,40),0xf2b632,0,.15,0,spot,{emissive:0xf2b632,emissiveIntensity:.6});ring.rotation.x=PI/2;
 spot.position.set(-26,0,-15);scene.add(spot);const sl=label('Teaching Spot','#3f8f4a');sl.position.y=2.2;spot.add(sl);
@@ -500,11 +508,6 @@ for(const s of[-1,1]){sph(.15,SK,s*.74,-.02,0,headG);const e=add(new THREE.Torus
 sph(.06,0xe9b08f,0,-.08,.74,headG);
 const mouth=add(new THREE.TorusGeometry(.17,.03,8,20,PI),0x7a3b2e,0,-.22,.68,headG);mouth.rotation.z=PI;mouth.rotation.x=.2;
 P.position.set(0,0,68);P.rotation.y=PI;scene.add(P);
-/* frog friend */
-const F=new THREE.Group();const fb=sph(.45,0x4fae55,0,.42,0,F);fb.scale.set(1.1,.85,1);const fbl=sph(.32,0xa5d98a,0,.36,.2,F);fbl.scale.set(1,.8,.6);
-for(const s of[-1,1]){sph(.17,0x4fae55,s*.24,.78,.08,F);sph(.12,0xffffff,s*.24,.82,.2,F);sph(.06,0x222222,s*.24,.83,.3,F);const ck=sph(.07,0xf2a0a0,s*.33,.5,.36,F);ck.scale.z=.4}
-const fm=add(new THREE.TorusGeometry(.14,.025,8,16,PI),0x2a5a35,0,.5,.41,F);fm.rotation.z=PI;
-F.position.set(1.4,0,70);scene.add(F);
 
 /* ---------- HUD ---------- */
 $('#doms').innerHTML=Object.entries(DOM).map(([k,[n,c,it,full]])=>`<div class="dom" title="${it}: ${full}"><span>${n} <small>${it}</small></span><span class="bar"><i id="d-${k}" style="background:${c}"></i></span><span id="v-${k}">0%</span></div>`).join('');
@@ -641,16 +644,13 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
   const ty=Math.atan2(vx,vz);let d=ty-P.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));P.rotation.y+=d*Math.min(1,dt*12)}
  const sw=moving?Math.sin(t*11):0;if(moving&&t-lastStep>.29){lastStep=t;sfx('step')}legs[0].rotation.x=sw*.6;legs[1].rotation.x=-sw*.6;arms[0].rotation.x=-sw*.5;arms[1].rotation.x=sw*.5;
  P.position.y=moving?Math.abs(Math.sin(t*11))*.12:0;headG.rotation.z=moving?0:Math.sin(t*1.6)*.04;star.rotation.y=t*1.5;
- const back=new THREE.Vector3(Math.sin(P.rotation.y)*-1.6+1,0,Math.cos(P.rotation.y)*-1.6+.4).add(P.position);
- const fd=F.position.distanceTo(back);if(fd>.3){F.position.lerp(back,Math.min(1,dt*4));F.position.y=Math.abs(Math.sin(t*9))*.35}else F.position.y*=.8;
- F.lookAt(P.position.x,F.position.y,P.position.z);
  for(const id in people){const g=people[id];if(id==='spot'||!g.base&&g.base!==0)continue;if(id.startsWith('kid')||NAMES[id])g.position.y=Math.abs(Math.sin(t*2+g.position.x))*.03}
  /* proximity */
  near=null;let nd=1e9;for(const id in people){const g=people[id],d=Math.hypot(g.position.x-P.position.x,g.position.z-P.position.z);if(d<g.reach&&d<nd){nd=d;near=g}}
  const pr=$('#prompt');if(playing&&!dlg&&near){const id=near.pid,tid=targetId();const nm=id==='spot'?'start teaching':'talk to '+(NAMES[id]?NAMES[id][0]:'student');
   pr.innerHTML='<kbd>Space</kbd>';pr.append((id===tid?'':'')+nm[0].toUpperCase()+nm.slice(1));pr.style.display='block'}else pr.style.display='none';
  /* marker + arrow */
- const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.position.set(g.position.x,(tid==='spot'?2.9:g.scale.x<1?3:3.9)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
+ const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.position.set(g.position.x,(tid==='spot'?2.9:g.scale.x*3.45+.95)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
   const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z;$('#arrow').style.transform=`rotate(${Math.atan2(dx,-dz)}rad)`;$('#arrow').style.opacity=Math.hypot(dx,dz)<4?.35:1}else marker.visible=false;
  ring.scale.setScalar(1+Math.sin(t*3)*.08);
  /* zones */
