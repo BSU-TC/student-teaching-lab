@@ -54,7 +54,7 @@ body.mapview #maptip{display:block}body.mapview #hud .doms,body.mapview #hud #st
 #arrow{width:34px;height:34px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px;transition:transform .15s}
 #goal small{display:block;font-size:11px;color:#9c8a78;font-weight:700}
 #room{position:fixed;top:70px;left:50%;transform:translateX(-50%);font:800 28px "Baloo 2",sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 18px rgba(0,0,0,.25);opacity:0;transition:opacity .5s;pointer-events:none;z-index:3;white-space:nowrap}
-#prompt{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;font-weight:800;z-index:4;display:none}
+#prompt{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;font-weight:800;z-index:7;display:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 #prompt kbd{background:var(--red);color:#fff;border-radius:7px;padding:1px 8px;margin-right:6px;font-family:inherit}
 #keys{position:fixed;right:12px;bottom:12px;padding:8px 12px;font-size:12.5px;color:#7a6654;z-index:3}
 #toasts{position:fixed;left:324px;top:14px;display:grid;gap:6px;z-index:6;pointer-events:none}
@@ -672,6 +672,8 @@ let jx=0,jz=0;const joy=$('#joy'),knob=$('#knob');
 function joyMove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy),R=48;if(m>R){dx*=R/m;dy*=R/m}jx=dx/R;jz=dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))joyMove(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>joy.addEventListener(t,()=>{jx=jz=0;knob.style.transform=''}));
+const talkBtn=$('#talk'),touchUI=()=>matchMedia('(pointer:coarse)').matches;
+$('#prompt').addEventListener('click',()=>{if(!dlg&&!mapMode)interact()});
 $('#talk').addEventListener('click',()=>{if(mapMode)setMap(false);else interact()});
 $('#play').onclick=()=>{sfx('stage');sndBtn.hidden=false;$('#mapbtn').hidden=false;$('#start').hidden=true;['#hud','#goal','#keys'].forEach(s=>$(s).hidden=false);playing=true;document.body.classList.add('playing');hud();room('Schoolyard')};
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#play').click()});
@@ -692,7 +694,8 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  /* proximity */
  near=null;let nd=1e9;for(const id in people){const g=people[id],d=Math.hypot(g.position.x-P.position.x,g.position.z-P.position.z);if(d<g.reach&&d<nd){nd=d;near=g}}
  const pr=$('#prompt');if(playing&&!dlg&&!mapMode&&near){const id=near.pid,tid=targetId();const nm=id==='spot'?'start teaching':'talk to '+(NAMES[id]?NAMES[id][0]:'student');
-  pr.innerHTML='<kbd>Space</kbd>';pr.append((id===tid?'':'')+nm[0].toUpperCase()+nm.slice(1));pr.style.display='block'}else pr.style.display='none';
+  const key=touchUI()?'Tap':'Space',txt=nm[0].toUpperCase()+nm.slice(1);if(pr.dataset.t!==key+txt){pr.dataset.t=key+txt;pr.innerHTML='<kbd>'+key+'</kbd>';pr.append(txt)}pr.style.display='block';
+  const tb=id==='spot'?'Teach':'Talk';if(talkBtn.textContent!==tb)talkBtn.textContent=tb}else{pr.style.display='none';if(talkBtn.textContent!=='Talk')talkBtn.textContent='Talk'}
  /* marker + arrow */
  const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.scale.setScalar(mapMode?3.2:1);marker.position.set(g.position.x,(mapMode?7:0)+(tid==='spot'?2.9:g.scale.x*3.45+.95)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
   const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z;$('#arrow').style.transform=`rotate(${Math.atan2(dx,-dz)}rad)`;$('#arrow').style.opacity=Math.hypot(dx,dz)<4?.35:1}else marker.visible=false;
