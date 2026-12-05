@@ -469,7 +469,7 @@ function person(id,o){const g=new THREE.Group(),sc=o.s||1;
  if(o.glasses)for(const k of[-1,1])add(new THREE.TorusGeometry(.13,.022,8,24),0x333333,k*.24,.03,.7,hg);
  g.scale.setScalar(sc);g.position.set(o.x,0,o.z);g.rotation.y=o.ry||0;scene.add(g);
  if(o.name){const l=label(o.name,NAMES[id]&&NAMES[id][2]);l.position.y=3.45;l.scale.multiplyScalar(1/sc);g.add(l)}
- people[id]=Object.assign(g,{pid:id,reach:o.reach||3.6,base:o.ry||0});return g}
+ people[id]=Object.assign(g,{pid:id,reach:o.reach||3.6,base:o.ry||0,head:hg,mouth:m});return g}
 deskX.forEach((x,i)=>deskZ.forEach((z,j)=>{box(1.5,.08,1.1,0xe9c88f,x,.78,z);for(const a of[-.6,.6])for(const b of[-.4,.4])box(.08,.76,.08,0x777,x+a,.38,z+b);
  box(.9,.08,.9,0x2f8fa3,x+1.3,.45,z);solid(x-.8,z-.6,x+.8,z+.6);
  const id=named[i+','+j],k=kidColors[(i*4+j)%6];
@@ -577,14 +577,20 @@ sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('stj-mute',muted?'1':'
 let dlg=null;
 function portrait(id){const n=NAMES[id]||NAMES.spot,p=$('#por');if(id==='me'){p.style.background='#fff';p.innerHTML='<img src="assets/face.jpg" alt="">'}else{p.style.background=n[2];p.textContent=n[0].replace(/^(Ms\.|Mrs\.|Dr\.)\s/,'')[0]}}
 function openDlg(key,id,done){const d=S[key];dlg={lines:d.lines,i:0,id,done,mode:'line'};$('#dlg').style.display='grid';$('#prompt').style.display='none';sfx('talk');show()}
-function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';document.body.classList.remove('talking');f&&f();return}
+let convoT=null,talkUntil=0,react=null;
+const ROOMS=[[-30,6,-4,20],[4,6,30,20],[-30,-36,-4,6],[4,-36,30,6],[-52,-4,-38,10]];
+function endConvo(){const n=convoT;if(!n)return;convoT=null;react=null;P.visible=true;
+ if(n.head){n.head.rotation.set(0,0,0);n.mouth.scale.set(1,1,1)}labels(true)}
+function labels(on){for(const k in people){const l=people[k].children.find(c=>c.isSprite);if(l)l.visible=on}}
+function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';document.body.classList.remove('talking');endConvo();f&&f();return}
+ if(convoT&&convoT.head)talkUntil=t+Math.min(3.2,Math.max(.9,L.t.length*.035));
  document.body.classList.add('talking');
  const n=NAMES[dlg.id];portrait(dlg.id);$('#who').innerHTML='';$('#who').append(n[0]);const sm=document.createElement('small');sm.textContent=n[1];$('#who').append(sm);
  $('#say').textContent=L.t;$('#fb').style.display='none';dlg.mode=L.c?'choice':'line';
  if(L.c){const o=L.c.map((c,i)=>i).sort(()=>Math.random()-.5);dlg.order=o;$('#ch').innerHTML=o.map((ix,k)=>`<button data-i="${ix}"><b>${k+1}</b></button>`).join('');
   [...$('#ch').children].forEach((b,k)=>b.append(L.c[o[k]][0]));$('#next').style.display='none'}
  else{$('#ch').innerHTML='';$('#next').style.display='inline-block';$('#next').textContent=dlg.i===dlg.lines.length-1?'Finish':'Continue'}}
-function choose(ix){if(!dlg||dlg.mode!=='choice')return;const c=dlg.lines[dlg.i].c[ix];score[c[1]]+=c[2];hud();
+function choose(ix){if(!dlg||dlg.mode!=='choice')return;const c=dlg.lines[dlg.i].c[ix];score[c[1]]+=c[2];hud();talkUntil=0;react={good:c[2]>=3,until:t+1.6};
  const fb=$('#fb');fb.className=c[2]>=3?'':'low';fb.innerHTML=`<em>+${c[2]} ${DOM[c[1]][0]} · ${DOM[c[1]][2]}</em>`;fb.append(c[3]);fb.style.display='block';$('#ch').innerHTML='';
  $('#say').textContent='You: '+c[0];portrait('me');$('#next').style.display='inline-block';$('#next').textContent='Continue';dlg.mode='fb';
  toast(`+${c[2]} ${DOM[c[1]][0]}`,c[2]<3);sfx(c[2]>=3?'good':c[2]?'ok':'bad')}
@@ -600,10 +606,12 @@ function nextStage(){stage++;hud();const s=STAGES[stage];if(!s)return;toast('New
   {t:p>=70?"You led with safety, built relationships, planned with intention, and partnered with families. You are ready to step into your own classroom.":"You've grown so much today. Look at the areas on your gauge that are lowest and set one goal for each. Every great teacher started exactly here."},
   {t:"Congratulations. Welcome to the profession."}]}}}
 function interact(){if(dlg){advance();return}const n=near;if(!n)return;const id=n.pid,s=STAGES[stage];
- if(s&&s.multi&&s.multi.includes(id)&&!met.has(id)){face(n);openDlg(id,id,()=>{met.add(id);hud();if(met.size===3)nextStage()});return}
- if(s&&s.target===id){face(n);openDlg(s.dlg,id,()=>{if(s.id==='final'){stage++;hud();sfx('win');setTimeout(cert,400)}else nextStage()});return}
+ const startConvo=()=>{convoT=n;labels(false);
+  P.rotation.y=id==='spot'?PI/2:Math.atan2(n.position.x-P.position.x,n.position.z-P.position.z)};
+ if(s&&s.multi&&s.multi.includes(id)&&!met.has(id)){face(n);startConvo();openDlg(id,id,()=>{met.add(id);hud();if(met.size===3)nextStage()});return}
+ if(s&&s.target===id){face(n);startConvo();openDlg(s.dlg,id,()=>{if(s.id==='final'){stage++;hud();sfx('win');setTimeout(cert,400)}else nextStage()});return}
  if(id==='spot'){toast('Not yet. Follow your next goal first.',1);return}
- const lines=IDLE[id]||IDLE.kid;const i=(n.ci=(n.ci||0)+1)%lines.length;face(n);
+ const lines=IDLE[id]||IDLE.kid;const i=(n.ci=(n.ci||0)+1)%lines.length;face(n);startConvo();
  dlg={lines:[{t:lines[i]}],i:0,id:NAMES[id]?id:'kid',mode:'line'};if(!NAMES[id])NAMES.kid=['Student','3rd grader','#6aa2c8'];
  $('#dlg').style.display='grid';$('#prompt').style.display='none';show()}
 function face(n){if(n.pid==='spot')return;const d=P.position.clone().sub(n.position);n.rotation.y=Math.atan2(d.x,d.z)}
@@ -696,13 +704,15 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  const sw=moving?Math.sin(t*11):0;if(moving&&t-lastStep>.29){lastStep=t;sfx('step')}legs[0].rotation.x=sw*.6;legs[1].rotation.x=-sw*.6;arms[0].rotation.x=-sw*.5;arms[1].rotation.x=sw*.5;
  P.position.y=moving?Math.abs(Math.sin(t*11))*.12:0;headG.rotation.z=moving?0:Math.sin(t*1.6)*.04;star.rotation.y=t*1.5;
  for(const id in people){const g=people[id];if(id==='spot'||!g.base&&g.base!==0)continue;if(id.startsWith('kid')||NAMES[id])g.position.y=Math.abs(Math.sin(t*2+g.position.x))*.03}
+ if(convoT&&convoT.head){const h=convoT.head,talking=t<talkUntil;h.rotation.x=talking?Math.sin(t*7)*.07:0;convoT.mouth.scale.set(1,talking?1+Math.abs(Math.sin(t*15))*1.6:1,1);
+  if(react&&t<react.until){const k=(react.until-t)/1.6;if(react.good){convoT.position.y=Math.abs(Math.sin(k*PI*3))*.3;h.rotation.z=0;convoT.mouth.scale.set(1.2,1.8,1)}else{h.rotation.z=Math.sin(k*PI)*.28;h.rotation.x=.08}}else h.rotation.z=0}
  /* proximity */
  near=null;let nd=1e9;for(const id in people){const g=people[id],d=Math.hypot(g.position.x-P.position.x,g.position.z-P.position.z);if(d<g.reach&&d<nd){nd=d;near=g}}
  const pr=$('#prompt');if(playing&&!dlg&&!mapMode&&near){const id=near.pid,tid=targetId();const nm=id==='spot'?'start teaching':'talk to '+(NAMES[id]?NAMES[id][0]:'student');
   const key=touchUI()?'Tap':'Space',txt=nm[0].toUpperCase()+nm.slice(1);if(pr.dataset.t!==key+txt){pr.dataset.t=key+txt;pr.innerHTML='<kbd>'+key+'</kbd>';pr.append(txt)}pr.style.display='block';
   const tb=id==='spot'?'Teach':'Talk';if(talkBtn.textContent!==tb)talkBtn.textContent=tb}else{pr.style.display='none';if(talkBtn.textContent!=='Talk')talkBtn.textContent='Talk'}
  /* marker + arrow */
- const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.scale.setScalar(mapMode?3.2:1);marker.position.set(g.position.x,(mapMode?7:0)+(tid==='spot'?2.9:g.scale.x*3.45+.95)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
+ const tid=targetId();if(tid){const g=people[tid];marker.visible=!convoT;marker.scale.setScalar(mapMode?3.2:1);marker.position.set(g.position.x,(mapMode?7:0)+(tid==='spot'?2.9:g.scale.x*3.45+.95)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
   const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z;$('#arrow').style.transform=`rotate(${Math.atan2(dx,-dz)}rad)`;$('#arrow').style.opacity=Math.hypot(dx,dz)<4?.35:1}else marker.visible=false;
  ring.scale.setScalar(1+Math.sin(t*3)*.08);
  /* zones */
@@ -712,7 +722,14 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  const asp=innerWidth/innerHeight,kk=asp<1?1+(1-asp)*.6:1;
  const inside=(P.position.z<20.5&&P.position.z>-36&&Math.abs(P.position.x)<30)||(P.position.x<-38&&P.position.x>-52&&P.position.z>-4&&P.position.z<10);const off=(inside?new THREE.Vector3(0,15,10.5):new THREE.Vector3(0,11,15)).multiplyScalar(kk);
  let lookT=P.position.clone().add(new THREE.Vector3(0,1.2,0));
- if(mapMode){const tf=Math.tan(cam.fov*PI/360),d=Math.max(74/tf,64/(tf*asp));camPos.lerp(new THREE.Vector3(2,d*.985,19+d*.17),Math.min(1,dt*2.5));lookT=new THREE.Vector3(2,0,19);
+ if(convoT&&!mapMode){const n=convoT;let cp,lp;const small=innerWidth<821||innerHeight<501;
+  if(n.pid==='spot'){cp=new THREE.Vector3(-28.7,3.3,-15);lp=new THREE.Vector3(-12,small?-1.6:-.2,-15)}
+  else{const sc=n.scale.x,hy=2.2*sc,dx=P.position.x-n.position.x,dz=P.position.z-n.position.z,dl=Math.hypot(dx,dz)||1,D=(small?5.4:4.3)*Math.max(sc,.95);
+   let cx=n.position.x+dx/dl*D,cz=n.position.z+dz/dl*D;
+   for(const [x1,z1,x2,z2] of ROOMS)if(n.position.x>x1&&n.position.x<x2&&n.position.z>z1&&n.position.z<z2){cx=Math.min(x2-.9,Math.max(x1+.9,cx));cz=Math.min(z2-.9,Math.max(z1+.9,cz))}
+   cp=new THREE.Vector3(cx,2.4,cz);lp=new THREE.Vector3(n.position.x,hy-(small?.8:.45),n.position.z)}
+  camPos.lerp(cp,Math.min(1,dt*4));lookT=lp;P.visible=camPos.distanceTo(cp)>1.5}
+ else if(mapMode){const tf=Math.tan(cam.fov*PI/360),d=Math.max(74/tf,64/(tf*asp));camPos.lerp(new THREE.Vector3(2,d*.985,19+d*.17),Math.min(1,dt*2.5));lookT=new THREE.Vector3(2,0,19);
   const f=d/150;areaLabels.children.forEach(l=>l.scale.set(19*f,3.35*f,1));yl.scale.set(5,.9,1);youMark.scale.setScalar(Math.max(1.7,f*1.7));
   youMark.position.set(P.position.x,7+Math.sin(t*4)*.6,P.position.z);youRing.position.set(P.position.x,.2,P.position.z);youRing.scale.setScalar(1+Math.sin(t*4)*.15)}
  else camPos.lerp(off.add(P.position),Math.min(1,dt*3));if(!playing){camPos.set(Math.sin(t*.15)*30,16,70+Math.cos(t*.15)*12)}
