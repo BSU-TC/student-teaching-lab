@@ -34,9 +34,17 @@ Controls: arrow keys or WASD to walk, Space or Enter to talk, 1 to 3 to choose. 
 
 At the end, players download a letter-size PDF certificate with signature lines for the candidate and the instructor. The certificate is a practice simulation record, not an official credential.
 
+## Recording Studio (voices)
+
+`studio/index.html` is a recording studio for the game's voices. Open it at `https://hyeonhoyu.github.io/student-teaching-lab/studio/`, paste a Gemini API key from Google AI Studio, pick a voice and style for each character, and record the script. It rotates through several Gemini TTS models and switches automatically when one reaches its rate or daily limit. Recordings are kept in the browser until you download them as a ZIP.
+
+Upload the `audio` folder from the ZIP (clips plus `manifest.json`) to the root of this repository. The game reads `audio/manifest.json` and plays each recorded line; lines without a clip stay silent.
+
 ## Files
 
 - `index.html`: the whole game (Three.js r128 and jsPDF 2.5.1 load from cdnjs)
-- `assets/`: Frog Baby artwork used on the start screen, dialogue portrait and certificate
+- `assets/`: Frog Baby artwork, favicon and app icons
+- `studio/index.html`: Gemini TTS recording studio for the game's voices
+- `audio/` (after recording): voice clips and `manifest.json`
 
 Created by Hyeonho Henry Yu, Ph.D., Teachers College, Ball State University.

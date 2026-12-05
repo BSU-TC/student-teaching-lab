@@ -571,26 +571,34 @@ function sfx(k){if(muted)return;try{AC=AC||new (window.AudioContext||window.webk
  let tt=AC.currentTime+.01;for(const [f,d] of SEQ[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'triangle':k==='step'?'square':'sine';o.frequency.value=f;
   g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(k==='step'?.012:.12,tt+.012);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(AC.destination);o.start(tt);o.stop(tt+d+.03);tt+=d*.9}}
 const sndBtn=$('#snd');const sndTxt=()=>sndBtn.textContent=muted?'Sound off':'Sound on';sndTxt();
-sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('stj-mute',muted?'1':'0')}catch(e){}sndTxt();sfx('talk')};
+sndBtn.onclick=()=>{muted=!muted;if(muted)stopVoice();try{localStorage.setItem('stj-mute',muted?'1':'0')}catch(e){}sndTxt();sfx('talk')};
+
+/* ---------- recorded voices (audio/manifest.json from the Recording Studio) ---------- */
+let voiceFiles={},va=null;
+fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.files)voiceFiles=m.files}).catch(()=>{});
+function stopVoice(){if(va){va.pause();va=null}}
+function playVoice(id){stopVoice();if(muted||!id||!voiceFiles[id])return false;va=new Audio('audio/'+voiceFiles[id]);
+ va.onloadedmetadata=()=>{if(convoT&&isFinite(va.duration))talkUntil=t+va.duration};va.play().catch(()=>{});return true}
 
 /* ---------- dialogue ---------- */
 let dlg=null;
 function portrait(id){const n=NAMES[id]||NAMES.spot,p=$('#por');if(id==='me'){p.style.background='#fff';p.innerHTML='<img src="assets/face.jpg" alt="">'}else{p.style.background=n[2];p.textContent=n[0].replace(/^(Ms\.|Mrs\.|Dr\.)\s/,'')[0]}}
-function openDlg(key,id,done){const d=S[key];dlg={lines:d.lines,i:0,id,done,mode:'line'};$('#dlg').style.display='grid';$('#prompt').style.display='none';sfx('talk');show()}
+function openDlg(key,id,done){const d=S[key];dlg={key,lines:d.lines,i:0,id,done,mode:'line'};$('#dlg').style.display='grid';$('#prompt').style.display='none';sfx('talk');show()}
 let convoT=null,talkUntil=0,react=null;
 const ROOMS=[[-30,6,-4,20],[4,6,30,20],[-30,-36,-4,6],[4,-36,30,6],[-52,-4,-38,10]];
 function endConvo(){const n=convoT;if(!n)return;convoT=null;react=null;P.visible=true;
  if(n.head){n.head.rotation.set(0,0,0);n.mouth.scale.set(1,1,1)}labels(true)}
 function labels(on){for(const k in people){const l=people[k].children.find(c=>c.isSprite);if(l)l.visible=on}}
-function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';document.body.classList.remove('talking');endConvo();f&&f();return}
+function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';document.body.classList.remove('talking');endConvo();stopVoice();f&&f();return}
  if(convoT&&convoT.head)talkUntil=t+Math.min(3.2,Math.max(.9,L.t.length*.035));
+ playVoice(L.vid||(dlg.key&&!L.t.startsWith('(')?`${dlg.key}-${dlg.i}`:null));
  document.body.classList.add('talking');
  const n=NAMES[dlg.id];portrait(dlg.id);$('#who').innerHTML='';$('#who').append(n[0]);const sm=document.createElement('small');sm.textContent=n[1];$('#who').append(sm);
  $('#say').textContent=L.t;$('#fb').style.display='none';dlg.mode=L.c?'choice':'line';
  if(L.c){const o=L.c.map((c,i)=>i).sort(()=>Math.random()-.5);dlg.order=o;$('#ch').innerHTML=o.map((ix,k)=>`<button data-i="${ix}"><b>${k+1}</b></button>`).join('');
   [...$('#ch').children].forEach((b,k)=>b.append(L.c[o[k]][0]));$('#next').style.display='none'}
  else{$('#ch').innerHTML='';$('#next').style.display='inline-block';$('#next').textContent=dlg.i===dlg.lines.length-1?'Finish':'Continue'}}
-function choose(ix){if(!dlg||dlg.mode!=='choice')return;const c=dlg.lines[dlg.i].c[ix];score[c[1]]+=c[2];hud();talkUntil=0;react={good:c[2]>=3,until:t+1.6};
+function choose(ix){if(!dlg||dlg.mode!=='choice')return;const c=dlg.lines[dlg.i].c[ix];score[c[1]]+=c[2];hud();talkUntil=0;if(dlg.key)playVoice(`${dlg.key}-${dlg.i}-fb${ix}`);react={good:c[2]>=3,until:t+1.6};
  const fb=$('#fb');fb.className=c[2]>=3?'':'low';fb.innerHTML=`<em>+${c[2]} ${DOM[c[1]][0]} · ${DOM[c[1]][2]}</em>`;fb.append(c[3]);fb.style.display='block';$('#ch').innerHTML='';
  $('#say').textContent='You: '+c[0];portrait('me');$('#next').style.display='inline-block';$('#next').textContent='Continue';dlg.mode='fb';
  toast(`+${c[2]} ${DOM[c[1]][0]}`,c[2]<3);sfx(c[2]>=3?'good':c[2]?'ok':'bad')}
@@ -601,10 +609,10 @@ $('#next').addEventListener('click',advance);
 function nextStage(){stage++;hud();const s=STAGES[stage];if(!s)return;toast('New goal: '+s.goal);sfx('stage');
  if(s.id==='parent'){people.carter.position.set(15.6,0,-17.5);people.carter.rotation.y=PI*.75;people.carter.base=PI*.75}
  if(s.id==='final'){const p=total();S.final={lines:[
-  {t:"Come in! Mrs. Carter, Mr. Brooks, Ms. Patel, and Mrs. Hernandez all stopped by to tell me about your day."},
-  {t:`Your Teacher Gauge is at ${p}%. That puts you at the "${level(p)}" level.`},
-  {t:p>=70?"You led with safety, built relationships, planned with intention, and partnered with families. You are ready to step into your own classroom.":"You've grown so much today. Look at the areas on your gauge that are lowest and set one goal for each. Every great teacher started exactly here."},
-  {t:"Congratulations. Welcome to the profession."}]}}}
+  {t:"Come in! Mrs. Carter, Mr. Brooks, Ms. Patel, and Mrs. Hernandez all stopped by to tell me about your day.",vid:"final-0"},
+  {t:`Your Teacher Gauge is at ${p}%. That puts you at the "${level(p)}" level.`,vid:"none"},
+  {vid:p>=70?"final-2a":"final-2b",t:p>=70?"You led with safety, built relationships, planned with intention, and partnered with families. You are ready to step into your own classroom.":"You've grown so much today. Look at the areas on your gauge that are lowest and set one goal for each. Every great teacher started exactly here."},
+  {t:"Congratulations. Welcome to the profession.",vid:"final-3"}]}}}
 function interact(){if(dlg){advance();return}const n=near;if(!n)return;const id=n.pid,s=STAGES[stage];
  const startConvo=()=>{convoT=n;labels(false);
   P.rotation.y=id==='spot'?PI/2:Math.atan2(n.position.x-P.position.x,n.position.z-P.position.z)};
@@ -612,7 +620,7 @@ function interact(){if(dlg){advance();return}const n=near;if(!n)return;const id=
  if(s&&s.target===id){face(n);startConvo();openDlg(s.dlg,id,()=>{if(s.id==='final'){stage++;hud();sfx('win');setTimeout(cert,400)}else nextStage()});return}
  if(id==='spot'){toast('Not yet. Follow your next goal first.',1);return}
  const lines=IDLE[id]||IDLE.kid;const i=(n.ci=(n.ci||0)+1)%lines.length;face(n);startConvo();
- dlg={lines:[{t:lines[i]}],i:0,id:NAMES[id]?id:'kid',mode:'line'};if(!NAMES[id])NAMES.kid=['Student','3rd grader','#6aa2c8'];
+ dlg={lines:[{t:lines[i],vid:`idle-${IDLE[id]?id:'kid'}-${i}`}],i:0,id:NAMES[id]?id:'kid',mode:'line'};if(!NAMES[id])NAMES.kid=['Student','3rd grader','#6aa2c8'];
  $('#dlg').style.display='grid';$('#prompt').style.display='none';show()}
 function face(n){if(n.pid==='spot')return;const d=P.position.clone().sub(n.position);n.rotation.y=Math.atan2(d.x,d.z)}
 

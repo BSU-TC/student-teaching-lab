@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frog Baby Recording Studio</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, focused recording booth for making the game's voices
+   IDEA: a studio console: an ON AIR lamp, a cast sheet, and a script on a clipboard
+   PICTURE: the live progress meter and the script table are the working picture
+   COLOUR and TYPE: cream paper, cardinal red lamp, pond green for done; Baloo 2 titles, Nunito text
+   LAYOUT: header band, setup and cast cards, then the full-width script table */
+:root{color-scheme:light;--bg:#fbf6ec;--paper:#fffdf8;--ink:#2f241c;--mut:#8a7360;--line:#e8dcc6;--red:#b8243a;--green:#3f8f4a;--gold:#e0a42a;--blue:#2f6f8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 4px 0 rgba(47,36,28,.06)}
+.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:800;min-height:42px;cursor:pointer;background:var(--red);color:#fff}
+.btn.g{background:var(--green)}.btn.w{background:#fff;color:var(--ink);border:2px solid var(--line)}.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f2c75c;outline-offset:1px}
+input[type=text],input[type=password],input[type=number],select,textarea{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:16px}
+label{font-weight:800;font-size:13.5px}
+small,.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 26px}
+header .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lamp{flex:none;background:#2a1a14;border-radius:12px;padding:8px 14px;font:800 15px "Baloo 2",sans-serif;letter-spacing:.06em;color:#5b3b33;border:3px solid #fff3}
+.lamp.on{color:#fff;background:#ff3b4e;box-shadow:0 0 24px #ff6b78,0 0 0 3px #fff8 inset}
+header h1{font-size:clamp(28px,4vw,42px)}
+header p{margin:2px 0 0;opacity:.9;font-weight:700}
+.meter{margin-left:auto;min-width:240px;flex:1;max-width:380px}
+.meter .bar{height:14px;border-radius:8px;background:#ffffff33;overflow:hidden;margin-top:6px}
+.meter .bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.meter b{font:800 22px "Baloo 2",sans-serif}
+</style>
+<header><div class="wrap">
+  <div class="lamp" id="lamp">ON AIR</div>
+  <div><h1>Frog Baby Recording Studio</h1><p>Gemini TTS voices for Student Teaching Journey</p></div>
+  <div class="meter"><b id="mcount">0 / 0</b> <span id="mlabel">clips recorded</span><div class="bar"><i id="mbar"></i></div></div>
+</div></header>
+
+<style>
+main{padding:22px 0 60px;display:grid;gap:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+h2{font-size:24px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.keyrow input{flex:1;min-width:200px}
+.models{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.models li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:8px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 8px}
+.models code{font-size:13.5px;overflow-wrap:anywhere}
+.models select{padding:4px 6px;font-size:13px}
+.chip{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:800;background:#eef6e6;color:var(--green);white-space:nowrap}
+.chip.rest{background:#fdf1dc;color:#9a6b12}.chip.off{background:#f1ece4;color:var(--mut)}.chip.bad{background:#fdecee;color:var(--red)}
+.mini{border:0;background:#f3ece0;border-radius:8px;width:30px;height:30px;cursor:pointer;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.opts>div{display:grid;gap:4px}
+.note{font-size:13.5px;color:var(--mut);margin:10px 0 0}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;max-height:560px;overflow:auto;padding-right:4px}
+.who{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.who h3{margin:0;font:800 17px "Baloo 2",sans-serif;display:flex;justify-content:space-between;gap:6px}
+.who h3 span{font:700 12px Nunito,sans-serif;color:var(--mut)}
+.who textarea{font-size:14px;min-height:76px;resize:vertical}
+.who .row{gap:6px}.who select{flex:1;font-size:14px}
+</style>
+<main class="wrap">
+<div class="grid2">
+  <section class="card">
+    <h2>1. Setup</h2>
+    <label for="key">Gemini API key from Google AI Studio</label>
+    <div class="row keyrow" style="margin-top:4px"><input id="key" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false"><button class="btn w" id="showkey" type="button">Show</button></div>
+    <div class="row" style="margin-top:6px"><label style="font-weight:700"><input type="checkbox" id="remember"> Remember on this computer</label><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="margin-left:auto;font-weight:800;color:var(--blue)">Get a key</a></div>
+    <p class="note">Your key stays in this browser and goes only to Google. Don't share this page with your key saved.</p>
+    <h3 style="margin:16px 0 0;font:800 17px 'Baloo 2',sans-serif">TTS models, in order of use</h3>
+    <p class="note" style="margin-top:2px">When a model hits its limit, the studio switches to the next one and comes back after it resets.</p>
+    <ul class="models" id="models"></ul>
+    <div class="row" style="margin-top:8px"><input type="text" id="newmodel" placeholder="Add a model id, e.g. gemini-3.8-flash-tts" style="flex:1;min-width:180px"><button class="btn w" id="addmodel" type="button">Add</button></div>
+    <div class="opts">
+      <div><label for="fmt">File format</label><select id="fmt"><option value="mp3">MP3 (small, for the web)</option><option value="wav">WAV (lossless)</option></select></div>
+      <div><label for="delay">Pause between clips (sec)</label><input id="delay" type="number" min="0" max="60" step="1"></div>
+      <div><label for="trim">Trim silence</label><select id="trim"><option value="1">Yes</option><option value="0">No</option></select></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>2. Cast</h2>
+    <p class="note" style="margin:-4px 0 10px">Pick a voice and describe how each character sounds. Try a voice before recording the whole script.</p>
+    <div class="cast" id="cast"></div>
+  </section>
+</div>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.tools>div{display:grid;gap:4px}
+.batch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 10px;padding:12px;border-radius:14px;background:#f6efe2}
+.batch .now{font-weight:800;font-size:14px}
+#log{max-height:160px;overflow:auto;font-size:13px;background:#2f241c;color:#f6efe2;border-radius:12px;padding:8px 12px;margin:0 0 12px;white-space:pre-wrap}
+#log:empty{display:none}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12.5px;color:var(--mut);border-bottom:2px solid var(--line);padding:6px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.id code{font-size:12.5px;white-space:nowrap}
+.spk{font-weight:800;font-size:12.5px;border-radius:20px;padding:1px 8px;color:#fff;white-space:nowrap;display:inline-block}
+td textarea{width:100%;min-width:220px;font-size:14.5px;min-height:42px;resize:vertical;border:2px solid transparent;background:transparent;padding:4px 6px}
+td textarea:hover,td textarea:focus{border-color:var(--line);background:#fff}
+td textarea.edited{border-color:#f2c75c;background:#fffbea}
+.st{font-weight:800;font-size:12.5px;white-space:nowrap}
+.st.done{color:var(--green)}.st.err{color:var(--red)}.st.work{color:#9a6b12}
+.acts{display:flex;gap:6px}
+.acts button{border:0;border-radius:9px;background:#f3ece0;min-width:38px;height:36px;cursor:pointer;font-weight:800;font-size:13px}
+.acts button:disabled{opacity:.35}
+tr.on td{background:#fffaf0}
+@media(max-width:700px){td.id,th.id{display:none}}
+</style>
+<section class="card">
+  <h2>3. Script</h2>
+  <div class="tools">
+    <div><label for="fscene">Scene</label><select id="fscene"></select></div>
+    <div><label for="fgroup">Lines</label><select id="fgroup"><option value="dialogue">Character dialogue</option><option value="idle">Small talk</option><option value="feedback">Coach feedback</option><option value="all">Everything</option></select></div>
+    <div><label for="fstat">Status</label><select id="fstat"><option value="all">All</option><option value="missing">Not recorded</option><option value="done">Recorded</option><option value="err">Errors</option></select></div>
+    <div style="flex:1;min-width:160px"><label for="fq">Search</label><input id="fq" type="text" placeholder="Word or speaker"></div>
+  </div>
+  <div class="batch">
+    <button class="btn" id="recmissing">Record missing</button>
+    <button class="btn w" id="recsel">Record selected</button>
+    <button class="btn w" id="stop" disabled>Stop</button>
+    <span class="now" id="now">Ready</span>
+  </div>
+  <pre id="log"></pre>
+  <div class="scroll"><table>
+    <thead><tr><th><input type="checkbox" id="selall" aria-label="Select all shown"></th><th class="id">File</th><th>Speaker</th><th>Spoken text</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>4. Export to the game</h2>
+  <div class="row"><button class="btn g" id="zip">Download all as ZIP</button><button class="btn w" id="clearall">Delete all recordings</button><span class="mut" id="zipinfo"></span></div>
+  <p class="note">The ZIP holds an <b>audio</b> folder with every clip and a <b>manifest.json</b>. Upload that audio folder to the root of the student-teaching-lab repository (next to index.html), and the game plays each voice automatically. Lines without a recording stay silent.</p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+{
+const LINES=[{"id":"office-0","scene":"office","group":"dialogue","speaker":"rivera","text":"Good morning! You must be our new student teacher from Ball State. Welcome to Cardinal Creek Elementary."},{"id":"office-1","scene":"office","group":"dialogue","speaker":"rivera","text":"Every adult in the building signs in first. What do you do?"},{"id":"office-1-fb0","scene":"office","group":"feedback","speaker":"coach","text":"Exactly. Badges help everyone know who belongs in the building, and that keeps kids safe."},{"id":"office-1-fb1","scene":"office","group":"feedback","speaker":"coach","text":"Even staff who have worked here for years sign in. Safety routines are for everyone."},{"id":"office-1-fb2","scene":"office","group":"feedback","speaker":"coach","text":"Arriving early and checking in is part of being a professional. Plan to arrive 15 minutes early."},{"id":"office-2","scene":"office","group":"dialogue","speaker":"rivera","text":"Here is your safety packet: fire, lockdown, and severe weather routes. When will you review it?"},{"id":"office-2-fb0","scene":"office","group":"feedback","speaker":"coach","text":"Great. Knowing the routes before a drill means you can lead students calmly."},{"id":"office-2-fb1","scene":"office","group":"feedback","speaker":"coach","text":"An emergency won't wait for a free moment. Review it in your first days."},{"id":"office-2-fb2","scene":"office","group":"feedback","speaker":"coach","text":"Students will look to you. Learn the plan before you need it."},{"id":"office-3","scene":"office","group":"dialogue","speaker":"rivera","text":"Wonderful. Dr. Thompson, our principal, would love to meet you. Her office is right across the hall."},{"id":"principal-0","scene":"principal","group":"dialogue","speaker":"thompson","text":"Welcome! We think of student teachers as future colleagues. Our motto here is: every child known by name."},{"id":"principal-1","scene":"principal","group":"dialogue","speaker":"thompson","text":"What do you most hope to get out of this placement?"},{"id":"principal-1-fb0","scene":"principal","group":"feedback","speaker":"coach","text":"That growth mindset is exactly what makes student teachers successful."},{"id":"principal-1-fb1","scene":"principal","group":"feedback","speaker":"coach","text":"The hours matter, but the learning inside them is what prepares you."},{"id":"principal-1-fb2","scene":"principal","group":"feedback","speaker":"coach","text":"Confidence is good, but student teaching is a time to learn from experienced colleagues."},{"id":"principal-2","scene":"principal","group":"dialogue","speaker":"thompson","text":"A parent emails you directly with a concern about a grade. What do you do?"},{"id":"principal-2-fb0","scene":"principal","group":"feedback","speaker":"coach","text":"Yes. Acknowledge quickly, and make decisions together with your mentor teacher."},{"id":"principal-2-fb1","scene":"principal","group":"feedback","speaker":"coach","text":"Quick is kind, but grades belong to the classroom teacher. Loop in your mentor first."},{"id":"principal-2-fb2","scene":"principal","group":"feedback","speaker":"coach","text":"Families deserve a response. A short acknowledgment plus your mentor's help is the way."},{"id":"principal-3","scene":"principal","group":"dialogue","speaker":"thompson","text":"One more. A student arrives with a bruise and seems unusually withdrawn. What is your responsibility?"},{"id":"principal-3-fb0","scene":"principal","group":"feedback","speaker":"coach","text":"Correct. In Indiana every adult must report suspected abuse. You report; trained staff follow up."},{"id":"principal-3-fb1","scene":"principal","group":"feedback","speaker":"coach","text":"Caring is good, but investigating is not our role. Report your concern and let trained staff follow up."},{"id":"principal-3-fb2","scene":"principal","group":"feedback","speaker":"coach","text":"Waiting can put a child at risk. Report concerns immediately."},{"id":"principal-4","scene":"principal","group":"dialogue","speaker":"thompson","text":"You're going to do well here. Mrs. Carter is your mentor teacher. Her third grade classroom is down the hall on the left."},{"id":"mentor-0","scene":"mentor","group":"dialogue","speaker":"carter","text":"Hi! I'm so glad you're here. My third graders have been asking about you all week."},{"id":"mentor-1","scene":"mentor","group":"dialogue","speaker":"carter","text":"We'll use gradual release this semester: you observe, then co-teach, then take the lead. How will you spend your first week?"},{"id":"mentor-1-fb0","scene":"mentor","group":"feedback","speaker":"coach","text":"Perfect. Routines are the backbone of a calm classroom, and names build trust fast."},{"id":"mentor-1-fb1","scene":"mentor","group":"feedback","speaker":"coach","text":"Helpful, but you'll miss the routines. Be where the students are."},{"id":"mentor-1-fb2","scene":"mentor","group":"feedback","speaker":"coach","text":"Enthusiasm is great, but students need to see you within our routines first."},{"id":"mentor-2","scene":"mentor","group":"dialogue","speaker":"carter","text":"I'd like your lesson plan two days before you teach. Why do you think I ask for that?"},{"id":"mentor-2-fb0","scene":"mentor","group":"feedback","speaker":"coach","text":"Exactly. Planning early gives us time to make the lesson stronger together."},{"id":"mentor-2-fb1","scene":"mentor","group":"feedback","speaker":"coach","text":"It counts, but the real purpose is feedback that improves learning for students."},{"id":"mentor-2-fb2","scene":"mentor","group":"feedback","speaker":"coach","text":"Late planning leaves no room for feedback or materials. Build in time."},{"id":"mentor-3","scene":"mentor","group":"dialogue","speaker":"carter","text":"Tomorrow you'll teach a science mini lesson on the frog life cycle. First, go meet three of our students: Maya, Leo, and Jordan. They'll tell you what helps them learn. After that, I need you on recess duty at the playground, east of the building."},{"id":"maya-0","scene":"maya","group":"dialogue","speaker":"maya","text":"Hola... I mean, hi! I'm still learning English. Sometimes the words go really fast."},{"id":"maya-1-fb0","scene":"maya","group":"feedback","speaker":"coach","text":"Maya lights up. Valuing her home language and planning supports builds trust right away."},{"id":"maya-1-fb1","scene":"maya","group":"feedback","speaker":"coach","text":"Kind, but it lowers expectations. Give her supports to reach the same goal as everyone."},{"id":"maya-1-fb2","scene":"maya","group":"feedback","speaker":"coach","text":"Maya looks down. Multilingual learners need supports, not just encouragement to keep up."},{"id":"maya-2","scene":"maya","group":"dialogue","speaker":"maya","text":"Me gusta mucho. I like science a lot!"},{"id":"leo-0","scene":"leo","group":"dialogue","speaker":"leo","text":"Did you know some frogs freeze solid in winter and still live? I finish my work super fast, then I get bored."},{"id":"leo-1-fb0","scene":"leo","group":"feedback","speaker":"coach","text":"Leo grins. Honoring his curiosity gives him a reason to stay engaged."},{"id":"leo-1-fb1","scene":"leo","group":"feedback","speaker":"coach","text":"Checking work is fine, but Leo also needs a real challenge."},{"id":"leo-1-fb2","scene":"leo","group":"feedback","speaker":"coach","text":"Leo deflates. His curiosity is a strength to build on."},{"id":"leo-2","scene":"leo","group":"dialogue","speaker":"leo","text":"Frog expert! I'm going to tell my mom tonight."},{"id":"jordan-0","scene":"jordan","group":"dialogue","speaker":"jordan","text":"Sitting still for a long time is really hard for me. I start tapping and then I get in trouble."},{"id":"jordan-1-fb0","scene":"jordan","group":"feedback","speaker":"coach","text":"Jordan sits up tall. Planning for movement turns a challenge into a job he's proud of."},{"id":"jordan-1-fb1","scene":"jordan","group":"feedback","speaker":"coach","text":"Flexible, but without structure it can pull attention. Plan purposeful movement."},{"id":"jordan-1-fb2","scene":"jordan","group":"feedback","speaker":"coach","text":"Jordan shrugs. Students who need movement do better with a plan, not pressure."},{"id":"jordan-2","scene":"jordan","group":"dialogue","speaker":"jordan","text":"Materials helper. Okay! I can do that."},{"id":"teach-0","scene":"teach","group":"dialogue","speaker":"narrator","text":"The class comes in from recess. Twenty-two pairs of eyes are on you. Mrs. Carter gives you a thumbs up."},{"id":"teach-1","scene":"teach","group":"dialogue","speaker":"narrator","text":"How do you open the lesson?"},{"id":"teach-1-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"Hands shoot up. A strong hook sparks curiosity and gives every student a way in."},{"id":"teach-1-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"Students comply, but energy is low. A hook would grab attention first."},{"id":"teach-1-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"Groans around the room. Assess after students have had a chance to learn."},{"id":"teach-2","scene":"teach","group":"dialogue","speaker":"narrator","text":"Next, the learning goal."},{"id":"teach-2-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"Clear goals in kid-friendly language let students know what success looks like."},{"id":"teach-2-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"Vague goals make it hard for students to track their own learning."},{"id":"teach-2-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"Without a goal, students can't tell what matters. Always share the target."},{"id":"teach-3","scene":"teach","group":"dialogue","speaker":"narrator","text":"You model the stages: egg, tadpole, froglet, frog. How do you support Maya?"},{"id":"teach-3-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"Maya points to the tadpole card and says 'renacuajo!' to her buddy. Visuals plus language partners work."},{"id":"teach-3-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"Slowing down helps a bit, but visuals and partners help much more."},{"id":"teach-3-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"That removes her from the learning. Scaffold the same content instead."},{"id":"teach-4","scene":"teach","group":"dialogue","speaker":"narrator","text":"During partner work, Jordan is tapping loudly and his table is distracted."},{"id":"teach-4-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"Jordan hops up proudly. You redirected without a word and protected his dignity."},{"id":"teach-4-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"It gets louder. Proactive, quiet redirection works better than waiting."},{"id":"teach-4-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"Jordan shuts down and the room goes tense. Redirect privately whenever you can."},{"id":"teach-5","scene":"teach","group":"dialogue","speaker":"narrator","text":"Leo finishes the sorting task in two minutes flat."},{"id":"teach-5-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"Leo dives in. Extension tasks keep advanced learners growing."},{"id":"teach-5-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"Fine for a minute, but it's not new learning. Plan extensions ahead."},{"id":"teach-5-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"Other students lose their thinking time. Give Leo a challenge of his own."},{"id":"teach-6","scene":"teach","group":"dialogue","speaker":"narrator","text":"Before closing, how do you check for understanding?"},{"id":"teach-6-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"Now you have evidence from every student, not just the confident ones."},{"id":"teach-6-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"Leo knows, but what about everyone else? Check every student."},{"id":"teach-6-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"Most students nod either way. Ask for evidence instead."},{"id":"teach-7","scene":"teach","group":"dialogue","speaker":"narrator","text":"The bell is about to ring and the room is getting loud."},{"id":"teach-7-fb0","scene":"teach","group":"feedback","speaker":"coach","text":"The room settles in seconds. Consistent routines are powerful."},{"id":"teach-7-fb1","scene":"teach","group":"feedback","speaker":"coach","text":"It works for a moment, but a familiar routine is more reliable."},{"id":"teach-7-fb2","scene":"teach","group":"feedback","speaker":"coach","text":"The room gets louder. Model the calm you want to see."},{"id":"teach-8","scene":"teach","group":"dialogue","speaker":"narrator","text":"The bell rings. Several students wave goodbye and one says, 'Can we do frogs again tomorrow?' Go find Mrs. Carter for your debrief."},{"id":"debrief-0","scene":"debrief","group":"dialogue","speaker":"carter","text":"You did it! Your first lesson. So, how do you think it went?"},{"id":"debrief-0-fb0","scene":"debrief","group":"feedback","speaker":"coach","text":"Honest, specific reflection is the habit of every great teacher."},{"id":"debrief-0-fb1","scene":"debrief","group":"feedback","speaker":"coach","text":"Every new teacher feels this. Let's focus on one specific next step."},{"id":"debrief-0-fb2","scene":"debrief","group":"feedback","speaker":"coach","text":"There's always something to grow. Reflection drives improvement."},{"id":"debrief-1","scene":"debrief","group":"dialogue","speaker":"carter","text":"Your exit tickets show four students mixed up the order of the stages. What's your next move?"},{"id":"debrief-1-fb0","scene":"debrief","group":"feedback","speaker":"coach","text":"Yes. That is using data to plan instruction."},{"id":"debrief-1-fb1","scene":"debrief","group":"feedback","speaker":"coach","text":"Those four will fall further behind. Use the data you collected."},{"id":"debrief-1-fb2","scene":"debrief","group":"feedback","speaker":"coach","text":"Grades don't teach. Targeted reteaching does."},{"id":"debrief-2","scene":"debrief","group":"dialogue","speaker":"carter","text":"Next, our third grade team meets for PLC in the Teachers' Lounge, the small building on the west side. After that, Jordan's IEP meeting and Maya's family conference are both in the library."},{"id":"recess-0","scene":"recess","group":"dialogue","speaker":"ava","text":"That's MY ball! Mateo grabbed it!"},{"id":"recess-1","scene":"recess","group":"dialogue","speaker":"narrator","text":"What do you do first?"},{"id":"recess-1-fb0","scene":"recess","group":"feedback","speaker":"coach","text":"Your calm presence lowers the temperature right away. Safety and de-escalation come first."},{"id":"recess-1-fb1","scene":"recess","group":"feedback","speaker":"coach","text":"Sometimes kids can, but this one is escalating. A nearby adult should step in."},{"id":"recess-1-fb2","scene":"recess","group":"feedback","speaker":"coach","text":"Removing recess punishes without teaching. Help them solve the problem instead."},{"id":"recess-2","scene":"recess","group":"dialogue","speaker":"narrator","text":"How do you help them solve it?"},{"id":"recess-2-fb0","scene":"recess","group":"feedback","speaker":"coach","text":"They agree to take turns. Teaching the problem-solving steps builds social skills that last."},{"id":"recess-2-fb1","scene":"recess","group":"feedback","speaker":"coach","text":"Quick, but they don't learn how to solve it next time."},{"id":"recess-2-fb2","scene":"recess","group":"feedback","speaker":"coach","text":"Fair enough, but it skips the chance to practice resolving conflict."},{"id":"recess-3","scene":"recess","group":"dialogue","speaker":"narrator","text":"Recess is over. What do you do afterward?"},{"id":"recess-3-fb0","scene":"recess","group":"feedback","speaker":"coach","text":"Good communication means the classroom teacher isn't surprised later."},{"id":"recess-3-fb1","scene":"recess","group":"feedback","speaker":"coach","text":"It may be, but the classroom teacher should know about conflicts on duty."},{"id":"recess-3-fb2","scene":"recess","group":"feedback","speaker":"coach","text":"This was a disagreement, not a fight. Match the response to the behavior."},{"id":"recess-4","scene":"recess","group":"dialogue","speaker":"ava","text":"Okay... we can take turns. Five kicks each!"},{"id":"plc-0","scene":"plc","group":"dialogue","speaker":"brooks","text":"Welcome to our PLC! Every Thursday our third grade team looks at student data together. Pull up a chair."},{"id":"plc-1","scene":"plc","group":"dialogue","speaker":"brooks","text":"Our reading check shows six students below benchmark in fluency. What would you suggest?"},{"id":"plc-1-fb0","scene":"plc","group":"feedback","speaker":"coach","text":"That is data-driven instruction: targeted support and a plan to monitor it."},{"id":"plc-1-fb1","scene":"plc","group":"feedback","speaker":"coach","text":"Practice at home helps, but they need targeted instruction at school too."},{"id":"plc-1-fb2","scene":"plc","group":"feedback","speaker":"coach","text":"Waiting loses weeks of learning time. Act on the data you have."},{"id":"plc-2","scene":"plc","group":"dialogue","speaker":"narrator","text":"A teammate sighs: 'Those kids just don't try.' How do you respond?"},{"id":"plc-2-fb0","scene":"plc","group":"feedback","speaker":"coach","text":"You kept the team focused on solutions without calling anyone out. That's collaborative leadership."},{"id":"plc-2-fb1","scene":"plc","group":"feedback","speaker":"coach","text":"It's hard to speak up, but a kind redirect helps the whole team."},{"id":"plc-2-fb2","scene":"plc","group":"feedback","speaker":"coach","text":"Deficit talk about students lowers expectations. Keep the focus on learning."},{"id":"plc-3","scene":"plc","group":"dialogue","speaker":"narrator","text":"Mr. Brooks asks if you'd share your frog lesson materials with the team."},{"id":"plc-3-fb0","scene":"plc","group":"feedback","speaker":"coach","text":"Sharing resources is how strong teams grow together."},{"id":"plc-3-fb1","scene":"plc","group":"feedback","speaker":"coach","text":"Teams share works in progress. Your teammates can help improve them."},{"id":"plc-3-fb2","scene":"plc","group":"feedback","speaker":"coach","text":"Collaboration helps every student on the grade level, including yours."},{"id":"plc-4","scene":"plc","group":"dialogue","speaker":"brooks","text":"Great contributions. Ms. Patel is about to start Jordan's IEP meeting in the library."},{"id":"iep-0","scene":"iep","group":"dialogue","speaker":"patel","text":"Thanks for joining us. This is Jordan's annual IEP review. His father, Mr. Davis, is here too. Your classroom perspective really helps."},{"id":"iep-1","scene":"iep","group":"dialogue","speaker":"patel","text":"What is most useful for you to share?"},{"id":"iep-1-fb0","scene":"iep","group":"feedback","speaker":"coach","text":"Concrete classroom evidence helps the team write goals that fit Jordan."},{"id":"iep-1-fb1","scene":"iep","group":"feedback","speaker":"coach","text":"Listening matters, but you saw Jordan learn this week. Your notes count."},{"id":"iep-1-fb2","scene":"iep","group":"feedback","speaker":"coach","text":"Opinions without evidence can mislead the team. Share what you observed."},{"id":"iep-2","scene":"iep","group":"dialogue","speaker":"narrator","text":"Mr. Davis asks what 'movement breaks' look like in class."},{"id":"iep-2-fb0","scene":"iep","group":"feedback","speaker":"coach","text":"Mr. Davis nods and says they'll try a helper job at home too. Plain language builds partnership."},{"id":"iep-2-fb1","scene":"iep","group":"feedback","speaker":"coach","text":"Jargon shuts families out. Explain in everyday words."},{"id":"iep-2-fb2","scene":"iep","group":"feedback","speaker":"coach","text":"She can add detail, but you saw it work firsthand. Share it."},{"id":"iep-3","scene":"iep","group":"dialogue","speaker":"narrator","text":"Later, a classmate in your Ball State course asks about the meeting. What can you share?"},{"id":"iep-3-fb0","scene":"iep","group":"feedback","speaker":"coach","text":"Right. Student records and IEPs are confidential under FERPA and IDEA."},{"id":"iep-3-fb1","scene":"iep","group":"feedback","speaker":"coach","text":"That breaks confidentiality. Never share identifiable student information."},{"id":"iep-3-fb2","scene":"iep","group":"feedback","speaker":"coach","text":"Never photograph or share student records. Use de-identified notes only."},{"id":"iep-4","scene":"iep","group":"dialogue","speaker":"patel","text":"Thank you, that was really helpful. Mrs. Hernandez is waiting at the round table for Maya's conference."},{"id":"parent-0","scene":"parent","group":"dialogue","speaker":"hernandez","text":"Hello, nice to meet you. Maya talks about you every day. My English is a little... I try my best."},{"id":"parent-1","scene":"parent","group":"dialogue","speaker":"narrator","text":"How do you open the conference?"},{"id":"parent-1-fb0","scene":"parent","group":"feedback","speaker":"coach","text":"Mrs. Hernandez beams. Opening with strengths builds a partnership."},{"id":"parent-1-fb1","scene":"parent","group":"feedback","speaker":"coach","text":"Concerns matter, but leading with strengths builds trust first."},{"id":"parent-1-fb2","scene":"parent","group":"feedback","speaker":"coach","text":"Numbers without context can feel cold and confusing. Tell Maya's story."},{"id":"parent-2","scene":"parent","group":"dialogue","speaker":"narrator","text":"She asks how she can help at home, but she mostly reads in Spanish."},{"id":"parent-2-fb0","scene":"parent","group":"feedback","speaker":"coach","text":"Her shoulders relax. A strong home language is an asset for learning English."},{"id":"parent-2-fb1","scene":"parent","group":"feedback","speaker":"coach","text":"Homework helps, but families can do so much more. Share specific ideas."},{"id":"parent-2-fb2","scene":"parent","group":"feedback","speaker":"coach","text":"Asking families to drop their home language can hurt learning and connection."},{"id":"parent-3","scene":"parent","group":"dialogue","speaker":"hernandez","text":"What's the best way to stay in touch?"},{"id":"parent-3-fb0","scene":"parent","group":"feedback","speaker":"coach","text":"Communication on the family's terms keeps the partnership going all year."},{"id":"parent-3-fb1","scene":"parent","group":"feedback","speaker":"coach","text":"A start, but it may not reach her. Ask about language and preferred methods."},{"id":"parent-3-fb2","scene":"parent","group":"feedback","speaker":"coach","text":"Families shouldn't only hear bad news. Share good news often."},{"id":"parent-4","scene":"parent","group":"dialogue","speaker":"hernandez","text":"Gracias, maestra. I feel Maya is in good hands. Now, I think Dr. Thompson wants to see you."},{"id":"final-0","scene":"final","group":"dialogue","speaker":"thompson","text":"Come in! Mrs. Carter, Mr. Brooks, Ms. Patel, and Mrs. Hernandez all stopped by to tell me about your day."},{"id":"final-2a","scene":"final","group":"dialogue","speaker":"thompson","text":"You led with safety, built relationships, planned with intention, and partnered with families. You are ready to step into your own classroom."},{"id":"final-2b","scene":"final","group":"dialogue","speaker":"thompson","text":"You've grown so much today. Look at the areas on your gauge that are lowest and set one goal for each. Every great teacher started exactly here."},{"id":"final-3","scene":"final","group":"dialogue","speaker":"thompson","text":"Congratulations. Welcome to the profession."},{"id":"idle-rivera-0","scene":"idle","group":"idle","speaker":"rivera","text":"Have a great day! Remember to sign out when you leave."},{"id":"idle-rivera-1","scene":"idle","group":"idle","speaker":"rivera","text":"Need copies? The workroom is behind me."},{"id":"idle-thompson-0","scene":"idle","group":"idle","speaker":"thompson","text":"My door is always open."},{"id":"idle-thompson-1","scene":"idle","group":"idle","speaker":"thompson","text":"Keep learning every child's name. It matters."},{"id":"idle-carter-0","scene":"idle","group":"idle","speaker":"carter","text":"Take a look around the room. Notice how the supplies are labeled for students."},{"id":"idle-carter-1","scene":"idle","group":"idle","speaker":"carter","text":"You're doing great."},{"id":"idle-maya-0","scene":"idle","group":"idle","speaker":"maya","text":"¡Hola, maestra!"},{"id":"idle-leo-0","scene":"idle","group":"idle","speaker":"leo","text":"Frogs drink water through their skin!"},{"id":"idle-jordan-0","scene":"idle","group":"idle","speaker":"jordan","text":"Is it time to move yet?"},{"id":"idle-hernandez-0","scene":"idle","group":"idle","speaker":"hernandez","text":"Thank you for caring about Maya."},{"id":"idle-ava-0","scene":"idle","group":"idle","speaker":"ava","text":"Want to play four square?"},{"id":"idle-mateo-0","scene":"idle","group":"idle","speaker":"mateo","text":"Five kicks each. That's fair."},{"id":"idle-brooks-0","scene":"idle","group":"idle","speaker":"brooks","text":"Coffee's fresh. Help yourself."},{"id":"idle-kim-0","scene":"idle","group":"idle","speaker":"kim","text":"Data meetings are my favorite part of the week. Really!"},{"id":"idle-patel-0","scene":"idle","group":"idle","speaker":"patel","text":"Accommodations help everyone learn."},{"id":"idle-davis-0","scene":"idle","group":"idle","speaker":"davis","text":"Jordan really likes you."},{"id":"idle-kid-0","scene":"idle","group":"idle","speaker":"kid","text":"Hi! Are you our new teacher?"},{"id":"idle-kid-1","scene":"idle","group":"idle","speaker":"kid","text":"I like recess the best."},{"id":"idle-kid-2","scene":"idle","group":"idle","speaker":"kid","text":"Mrs. Carter is the nicest."},{"id":"idle-kid-3","scene":"idle","group":"idle","speaker":"kid","text":"Can we have extra reading time?"}];
+const VOICES=[['Zephyr','Bright'],['Puck','Upbeat'],['Charon','Informative'],['Kore','Firm'],['Fenrir','Excitable'],['Leda','Youthful'],['Orus','Firm'],['Aoede','Breezy'],['Callirrhoe','Easy-going'],['Autonoe','Bright'],['Enceladus','Breathy'],['Iapetus','Clear'],['Umbriel','Easy-going'],['Algieba','Smooth'],['Despina','Smooth'],['Erinome','Clear'],['Algenib','Gravelly'],['Rasalgethi','Informative'],['Laomedeia','Upbeat'],['Achernar','Soft'],['Alnilam','Firm'],['Schedar','Even'],['Gacrux','Mature'],['Pulcherrima','Forward'],['Achird','Friendly'],['Zubenelgenubi','Casual'],['Vindemiatrix','Gentle'],['Sadachbia','Lively'],['Sadaltager','Knowledgeable'],['Sulafat','Warm']];
+const CAST0={
+ rivera:['Ms. Rivera','Office manager','#d97a3a','Aoede','warm, upbeat school office manager greeting a new student teacher, friendly and efficient'],
+ thompson:['Dr. Thompson','Principal','#5c4a8f','Gacrux','calm, confident elementary school principal, warm and encouraging'],
+ carter:['Mrs. Carter','Mentor teacher','#2f8fa3','Sulafat','kind, enthusiastic third grade teacher mentoring a student teacher'],
+ maya:['Maya','Student, learning English','#e2795b','Leda','shy eight-year-old girl with a light Spanish accent, speaking a little slowly'],
+ leo:['Leo','Student','#3f8f4a','Puck','excited, curious eight-year-old boy who loves frogs, talking fast'],
+ jordan:['Jordan','Student','#d79b1f','Fenrir','earnest, fidgety eight-year-old boy, a bit nervous then proud'],
+ ava:['Ava','Student on the playground','#8f6ac8','Laomedeia','upset eight-year-old girl at recess, then calming down'],
+ mateo:['Mateo','Student','#2f8fa3','Umbriel','calm eight-year-old boy, agreeable'],
+ kid:['Students','Other third graders','#6aa2c8','Zephyr','cheerful eight-year-old child'],
+ brooks:['Mr. Brooks','Grade-level team lead','#6b4a33','Achird','friendly, relaxed teacher leading a team meeting'],
+ kim:['Ms. Kim','Third grade teacher','#3f8f4a','Autonoe','bright, cheerful teacher, a little playful'],
+ patel:['Ms. Patel','Special education teacher','#2f6f8f','Vindemiatrix','gentle, thoughtful special education teacher'],
+ davis:['Mr. Davis',"Jordan's father",'#5a6b3a','Algenib','warm, grateful father'],
+ hernandez:['Mrs. Hernandez',"Maya's mother",'#b8243a','Despina','warm mother speaking careful English with a Spanish accent'],
+ narrator:['Narrator','Lesson narration','#7a6654','Schedar','calm, clear storyteller narrating a classroom scene, medium pace'],
+ coach:['Coach','Choice feedback','#3f8f4a','Sadaltager','encouraging teacher educator giving brief, supportive feedback']};
+const SCENES=[['all','All scenes'],['office','Main Office'],['principal','Principal'],['mentor','Mentor teacher'],['maya','Maya'],['leo','Leo'],['jordan','Jordan'],['recess','Recess duty'],['teach','Teaching'],['debrief','Debrief'],['plc','PLC meeting'],['iep','IEP meeting'],['parent','Family conference'],['final','Final evaluation'],['idle','Small talk']];
+const DEF_MODELS=[{id:'gemini-3.8-flash-tts',fmt:'new',on:true},{id:'gemini-3.8-flash-lite-tts',fmt:'new',on:true},{id:'gemini-3.1-flash-tts-preview',fmt:'legacy',on:true},{id:'gemini-2.5-pro-preview-tts',fmt:'legacy',on:true},{id:'gemini-2.5-flash-preview-tts',fmt:'legacy',on:false}];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem('stjs-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('stjs-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- state ---------- */
+const S=Object.assign({models:DEF_MODELS,fmt:'mp3',delay:3,trim:'1'},ls.get('settings',{}));
+const castO=ls.get('cast',{}),textO=ls.get('text',{});
+const CAST={};for(const k in CAST0){const [name,role,color,voice,style]=CAST0[k];CAST[k]=Object.assign({name,role,color,voice,style},castO[k]||{})}
+const clips={},status={},errs={};const cool={};
+let running=false,stopFlag=false,wakeSleep=null;
+const saveS=()=>ls.set('settings',S);
+$('#key').value=ls.get('key','');$('#remember').checked=!!ls.get('key','');
+const key=()=>$('#key').value.trim();
+$('#key').oninput=()=>{if($('#remember').checked)ls.set('key',key())};
+$('#remember').onchange=()=>ls.set('key',$('#remember').checked?key():'');
+$('#showkey').onclick=()=>{const k=$('#key');k.type=k.type==='password'?'text':'password';$('#showkey').textContent=k.type==='password'?'Show':'Hide'};
+$('#fmt').value=S.fmt;$('#delay').value=S.delay;$('#trim').value=S.trim;
+$('#fmt').onchange=e=>{S.fmt=e.target.value;saveS()};$('#delay').onchange=e=>{S.delay=Math.max(0,+e.target.value||0);saveS()};$('#trim').onchange=e=>{S.trim=e.target.value;saveS()};
+
+/* ---------- storage (IndexedDB) ---------- */
+const db=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('stj-studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const run=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('clips',mode),q=fn(t.objectStore('clips'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)})};
+ return{put:v=>run('readwrite',s=>s.put(v)).catch(()=>{}),del:id=>run('readwrite',s=>s.delete(id)).catch(()=>{}),clear:()=>run('readwrite',s=>s.clear()).catch(()=>{}),all:()=>run('readonly',s=>s.getAll()).catch(()=>[])}})();
+
+/* ---------- models UI ---------- */
+const fmtTime=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function modelChip(m){const u=cool[m.id];if(!m.on)return'<span class="chip off">Off</span>';if(u===Infinity)return'<span class="chip bad">Unavailable</span>';if(u>Date.now())return`<span class="chip rest">Resting until ${fmtTime(u)}</span>`;return'<span class="chip">Ready</span>'}
+function drawModels(){$('#models').innerHTML=S.models.map((m,i)=>`<li><input type="checkbox" data-on="${i}" ${m.on?'checked':''} aria-label="Use ${esc(m.id)}"><code>${esc(m.id)}</code>${modelChip(m)}
+ <select data-fmt="${i}" aria-label="Request format"><option value="new" ${m.fmt==='new'?'selected':''}>3.8 style</option><option value="legacy" ${m.fmt==='legacy'?'selected':''}>Older style</option></select>
+ <span class="row" style="gap:4px"><button class="mini" data-up="${i}" aria-label="Move up">↑</button><button class="mini" data-rm="${i}" aria-label="Remove">✕</button></span></li>`).join('')}
+$('#models').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.up){const i=+b.dataset.up;if(i>0){[S.models[i-1],S.models[i]]=[S.models[i],S.models[i-1]]}}
+ if(b.dataset.rm){S.models.splice(+b.dataset.rm,1)}saveS();drawModels()});
+$('#models').addEventListener('change',e=>{const t=e.target;if(t.dataset.on)S.models[+t.dataset.on].on=t.checked;if(t.dataset.fmt)S.models[+t.dataset.fmt].fmt=t.value;saveS();drawModels()});
+$('#addmodel').onclick=()=>{const v=$('#newmodel').value.trim();if(!v||S.models.some(m=>m.id===v))return;S.models.push({id:v,fmt:/3\.[89]|[4-9]\./.test(v)?'new':'legacy',on:true});$('#newmodel').value='';saveS();drawModels()};
+setInterval(()=>{if(Object.keys(cool).length)drawModels()},30000);
+
+/* ---------- cast UI ---------- */
+function drawCast(){$('#cast').innerHTML=Object.entries(CAST).map(([k,c])=>`<div class="who"><h3><span style="color:${c.color};font:800 17px 'Baloo 2',sans-serif">${esc(c.name)}</span><span>${esc(c.role)}</span></h3>
+ <div class="row"><select data-voice="${k}" aria-label="Voice for ${esc(c.name)}">${VOICES.map(([v,d])=>`<option value="${v}" ${v===c.voice?'selected':''}>${v} · ${d}</option>`).join('')}</select><button class="btn w" data-try="${k}" style="min-height:36px;padding:4px 10px">Try</button></div>
+ <textarea data-style="${k}" aria-label="Style for ${esc(c.name)}">${esc(c.style)}</textarea></div>`).join('')}
+const saveCast=()=>{const o={};for(const k in CAST)o[k]={voice:CAST[k].voice,style:CAST[k].style};ls.set('cast',o)};
+$('#cast').addEventListener('change',e=>{const t=e.target;if(t.dataset.voice){CAST[t.dataset.voice].voice=t.value;saveCast()}});
+$('#cast').addEventListener('input',e=>{const t=e.target;if(t.dataset.style){CAST[t.dataset.style].style=t.value;saveCast()}});
+$('#cast').addEventListener('click',async e=>{const b=e.target.closest('[data-try]');if(!b||running)return;const k=b.dataset.try;
+ const line=LINES.find(l=>l.speaker===k);const text=line?(textO[line.id]||line.text):"Hi! Welcome to Cardinal Creek Elementary.";
+ if(!key()){say('Paste your API key first.');return}b.disabled=true;b.textContent='...';
+ try{const r=await generate(text,CAST[k]);play(await encode(r.pcm,r.rate));say(`Voice test for ${CAST[k].name} made with ${r.model}.`)}catch(err){say(errText(err))}
+ b.disabled=false;b.textContent='Try'});
+
+/* ---------- Gemini TTS ---------- */
+function b64ToBytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function pcmFrom(bytes,mime){let rate=+((mime||'').match(/rate=(\d+)/)||[])[1]||24000,off=0,len=bytes.length;
+ if(bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70){const dv=new DataView(bytes.buffer);let p=12;while(p+8<=bytes.length){const id=String.fromCharCode(...bytes.slice(p,p+4)),sz=dv.getUint32(p+4,true);if(id==='fmt ')rate=dv.getUint32(p+12,true);if(id==='data'){off=p+8;len=Math.min(sz,bytes.length-off);break}p+=8+sz+(sz&1)}}
+ const n=len>>1,out=new Int16Array(n),dv=new DataView(bytes.buffer,bytes.byteOffset+off,n*2);for(let i=0;i<n;i++)out[i]=dv.getInt16(i*2,true);return{pcm:out,rate}}
+function body(fmt,text,c){if(fmt==='new')return{contents:[{role:'user',parts:[{text,speech_metadata:c.style?{style:c.style}:undefined}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:c.voice}}}};
+ return{contents:[{role:'user',parts:[{text:c.style?`Read the following line aloud as a ${c.style}. Say only the line itself.\n\n${text}`:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c.voice}}}}}}
+async function call(model,fmt,text,c){let r;
+ try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key()},body:JSON.stringify(body(fmt,text,c))})}catch(e){throw{kind:'network',msg:'Network error'}}
+ let j=null,raw='';try{raw=await r.text();j=JSON.parse(raw)}catch(e){}
+ if(!r.ok){const msg=(j&&j.error&&j.error.message)||('HTTP '+r.status);
+  if(r.status===429){let retry=60;const ri=(j&&j.error&&j.error.details||[]).find(d=>d.retryDelay);if(ri)retry=parseFloat(ri.retryDelay)||60;throw{kind:'limit',daily:/PerDay|per day|daily/i.test(raw),retry,msg}}
+  if(r.status===401||r.status===403)throw{kind:'auth',msg};if(r.status===404)throw{kind:'model',msg};
+  if(r.status===400&&/speech_metadata|voice|Unknown name|Invalid JSON payload|prebuilt/i.test(msg))throw{kind:'format',msg};
+  if(r.status===400&&/API key/i.test(msg))throw{kind:'auth',msg};
+  if(r.status>=500)throw{kind:'server',msg};throw{kind:'other',msg}}
+ const part=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData||p.inline_data);
+ const d=part&&(part.inlineData||part.inline_data);if(!d||!d.data)throw{kind:'empty',msg:'No audio came back'};
+ return pcmFrom(b64ToBytes(d.data),d.mimeType||d.mime_type)}
+const sleep=ms=>new Promise(res=>{const t=setTimeout(res,ms);wakeSleep=()=>{clearTimeout(t);res()}});
+function msToPacificMidnight(){const now=new Date(),la=new Date(now.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),n=new Date(la);n.setHours(24,1,0,0);return n-la}
+const pick=()=>S.models.find(m=>m.on&&!(cool[m.id]>Date.now()));
+async function generate(text,c){let fails=0;
+ for(let a=0;a<30;a++){if(stopFlag)throw{kind:'stopped'};const m=pick();
+  if(!m){const on=S.models.filter(m=>m.on&&cool[m.id]!==Infinity);if(!on.length)throw{kind:'nomodel'};const wake=Math.min(...on.map(m=>cool[m.id]||0)),w=wake-Date.now();
+   if(w>3*3600e3)throw{kind:'alllimited',wake};say(`All models are resting. Waiting until ${fmtTime(wake)} and then continuing.`);now(`Waiting for limits to reset (${fmtTime(wake)})`);await sleep(w+1000);continue}
+  now(`Recording with ${m.id}`);
+  try{const r=await call(m.id,m.fmt,text,c);return Object.assign(r,{model:m.id})}
+  catch(e){
+   if(e.kind==='limit'){cool[m.id]=Date.now()+(e.daily?msToPacificMidnight():Math.max(e.retry,15)*1000);say(`${m.id} reached its ${e.daily?'daily':'per-minute'} limit. Switching to the next model.`);drawModels();continue}
+   if(e.kind==='format'){const alt=m.fmt==='new'?'legacy':'new';try{const r=await call(m.id,alt,text,c);m.fmt=alt;saveS();drawModels();say(`${m.id} works with the ${alt==='new'?'3.8':'older'} request style. Saved.`);return Object.assign(r,{model:m.id})}catch(e2){if(e2.kind==='limit'){cool[m.id]=Date.now()+(e2.daily?msToPacificMidnight():Math.max(e2.retry,15)*1000);drawModels();continue}cool[m.id]=Infinity;say(`${m.id} rejected the request (${e.msg}). Skipping it.`);drawModels();continue}}
+   if(e.kind==='model'){cool[m.id]=Infinity;say(`${m.id} is not available for this key. Skipping it.`);drawModels();continue}
+   if(e.kind==='server'||e.kind==='network'||e.kind==='empty'){fails++;if(fails%3===0){cool[m.id]=Date.now()+60000;say(`${m.id} is busy. Trying another model for a minute.`);drawModels()}await sleep(1500*fails);continue}
+   throw e}}
+ throw{kind:'other',msg:'Gave up after many tries'}}
+
+/* ---------- audio encode ---------- */
+function trimPcm(p,rate){if(S.trim!=='1')return p;const th=500,pad=Math.round(rate*.08);let a=0,b=p.length-1;while(a<b&&Math.abs(p[a])<th)a++;while(b>a&&Math.abs(p[b])<th)b--;return p.subarray(Math.max(0,a-pad),Math.min(p.length,b+pad))}
+function wav(p,rate){const b=new ArrayBuffer(44+p.length*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+p.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,p.length*2,true);
+ new Int16Array(b,44).set(p);return new Blob([b],{type:'audio/wav'})}
+function mp3(p,rate){const enc=new lamejs.Mp3Encoder(1,rate,64),out=[];for(let i=0;i<p.length;i+=1152){const o=enc.encodeBuffer(p.subarray(i,i+1152));if(o.length)out.push(new Uint8Array(o))}const f=enc.flush();if(f.length)out.push(new Uint8Array(f));return new Blob(out,{type:'audio/mpeg'})}
+async function encode(pcm,rate){const p=trimPcm(pcm,rate);const useMp3=S.fmt==='mp3'&&window.lamejs;return{blob:useMp3?mp3(p,rate):wav(p,rate),ext:useMp3?'mp3':'wav',dur:p.length/rate}}
+
+/* ---------- playback ---------- */
+let player=null;function play(c){if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(c.blob));player.play().catch(()=>{})}
+
+/* ---------- script table ---------- */
+$('#fscene').innerHTML=SCENES.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+function shown(){const sc=$('#fscene').value,g=$('#fgroup').value,st=$('#fstat').value,q=$('#fq').value.trim().toLowerCase();
+ return LINES.filter(l=>(sc==='all'||l.scene===sc)&&(g==='all'||l.group===g)&&(st==='all'||(st==='done'&&clips[l.id])||(st==='missing'&&!clips[l.id])||(st==='err'&&errs[l.id]))&&(!q||(textO[l.id]||l.text).toLowerCase().includes(q)||CAST[l.speaker].name.toLowerCase().includes(q)))}
+const sel=new Set();
+function stText(id){if(status[id]==='work')return'<span class="st work">Recording...</span>';if(errs[id])return`<span class="st err" title="${esc(errs[id])}">Error</span>`;const c=clips[id];return c?`<span class="st done">Done · ${c.dur.toFixed(1)}s</span><br><small>${esc(c.voice)} · ${esc(c.model.replace('gemini-',''))}</small>`:'<span class="st mut">Not recorded</span>'}
+function drawRows(){const L=shown();$('#rows').innerHTML=L.map(l=>{const c=CAST[l.speaker],t=textO[l.id]||l.text;return`<tr data-id="${l.id}" class="${sel.has(l.id)?'on':''}">
+ <td><input type="checkbox" data-sel="${l.id}" ${sel.has(l.id)?'checked':''} aria-label="Select ${l.id}"></td><td class="id"><code>${l.id}</code></td>
+ <td><span class="spk" style="background:${c.color}">${esc(c.name)}</span></td>
+ <td><textarea data-text="${l.id}" class="${textO[l.id]?'edited':''}" rows="${Math.min(5,Math.ceil(t.length/48))}" aria-label="Text for ${l.id}">${esc(t)}</textarea></td>
+ <td data-st="${l.id}">${stText(l.id)}</td>
+ <td><div class="acts"><button data-play="${l.id}" ${clips[l.id]?'':'disabled'} aria-label="Play">▶</button><button data-rec="${l.id}" aria-label="Record">●</button><button data-dl="${l.id}" ${clips[l.id]?'':'disabled'} aria-label="Download">↓</button></div></td></tr>`}).join('')||'<tr><td colspan="6" class="mut" style="padding:18px">No lines match these filters.</td></tr>';
+ $('#selall').checked=L.length>0&&L.every(l=>sel.has(l.id))}
+function refreshRow(id){const td=document.querySelector(`[data-st="${id}"]`);if(td){td.innerHTML=stText(id);const tr=td.parentElement;tr.querySelector('[data-play]').disabled=!clips[id];tr.querySelector('[data-dl]').disabled=!clips[id]}meter()}
+function meter(){const n=LINES.filter(l=>clips[l.id]).length,d=LINES.filter(l=>l.group==='dialogue'),dn=d.filter(l=>clips[l.id]).length;
+ $('#mcount').textContent=`${dn} / ${d.length}`;$('#mlabel').textContent=`dialogue lines recorded${n>dn?` · ${n} clips total`:''}`;$('#mbar').style.width=(dn/d.length*100)+'%';
+ const size=Object.values(clips).reduce((a,c)=>a+c.blob.size,0);$('#zipinfo').textContent=n?`${n} clips · ${(size/1048576).toFixed(1)} MB`:''}
+['#fscene','#fgroup','#fstat'].forEach(s=>$(s).onchange=drawRows);$('#fq').oninput=drawRows;
+$('#selall').onchange=e=>{shown().forEach(l=>e.target.checked?sel.add(l.id):sel.delete(l.id));drawRows()};
+$('#rows').addEventListener('change',e=>{const id=e.target.dataset.sel;if(id){e.target.checked?sel.add(id):sel.delete(id);e.target.closest('tr').classList.toggle('on',e.target.checked)}});
+$('#rows').addEventListener('input',e=>{const id=e.target.dataset.text;if(!id)return;const l=LINES.find(x=>x.id===id);if(e.target.value.trim()===l.text||!e.target.value.trim())delete textO[id];else textO[id]=e.target.value;e.target.classList.toggle('edited',!!textO[id]);ls.set('text',textO)});
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.play)play(clips[b.dataset.play]);
+ if(b.dataset.dl){const c=clips[b.dataset.dl];dl(c.blob,`${b.dataset.dl}.${c.ext}`)}
+ if(b.dataset.rec&&!running)batch([b.dataset.rec])});
+
+/* ---------- batch ---------- */
+const say=t=>{const lg=$('#log');lg.textContent+=`${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}  ${t}\n`;lg.scrollTop=lg.scrollHeight};
+const now=t=>$('#now').textContent=t;
+function errText(e){return{auth:'The API key was rejected. Check that it is correct and has access to the Gemini API.',nomodel:'Turn on at least one model in Setup.',alllimited:`Every model has reached its limit. Limits reset around ${e.wake?fmtTime(e.wake):'midnight Pacific time'}. Come back then and press Record missing.`,stopped:'Stopped.'}[e.kind]||e.msg||'Something went wrong.'}
+function setRunning(on){running=on;$('#lamp').classList.toggle('on',on);$('#stop').disabled=!on;$('#recmissing').disabled=on;$('#recsel').disabled=on}
+async function batch(ids){if(!key()){say('Paste your API key in Setup first.');$('#key').focus();return}
+ setRunning(true);stopFlag=false;let done=0;
+ for(const id of ids){if(stopFlag)break;const l=LINES.find(x=>x.id===id),c=CAST[l.speaker];status[id]='work';delete errs[id];refreshRow(id);
+  try{const r=await generate(textO[id]||l.text,c);const enc=await encode(r.pcm,r.rate);clips[id]=Object.assign(enc,{model:r.model,voice:c.voice,text:textO[id]||l.text});db.put(Object.assign({id},clips[id]));done++;delete status[id];refreshRow(id);now(`Recorded ${done} of ${ids.length}`)}
+  catch(e){delete status[id];if(e.kind==='stopped'){refreshRow(id);break}errs[id]=errText(e);refreshRow(id);say(`${id}: ${errText(e)}`);if(['auth','nomodel','alllimited'].includes(e.kind))break}
+  if(!stopFlag&&S.delay)await sleep(S.delay*1000)}
+ setRunning(false);now(stopFlag?`Stopped after ${done} clips`:`Finished: ${done} of ${ids.length} recorded`);say(`Batch finished: ${done} of ${ids.length} recorded.`)}
+$('#recmissing').onclick=()=>{const ids=shown().filter(l=>!clips[l.id]).map(l=>l.id);if(!ids.length){say('Every line shown here already has a recording.');return}batch(ids)};
+$('#recsel').onclick=()=>{const ids=LINES.filter(l=>sel.has(l.id)).map(l=>l.id);if(!ids.length){say('Select some lines first with the checkboxes.');return}batch(ids)};
+$('#stop').onclick=()=>{stopFlag=true;wakeSleep&&wakeSleep();now('Stopping...')};
+
+/* ---------- export ---------- */
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('#zip').onclick=async()=>{const ids=Object.keys(clips);if(!ids.length){say('Nothing recorded yet.');return}if(!window.JSZip){say('The ZIP tool did not load. Check your connection and reload.');return}
+ const z=new JSZip(),f=z.folder('audio'),files={};for(const id of ids){const c=clips[id],n=`${id}.${c.ext}`;f.file(n,c.blob);files[id]=n}
+ f.file('manifest.json',JSON.stringify({game:'Student Teaching Journey',created:new Date().toISOString(),files},null,1));
+ now('Packing ZIP...');dl(await z.generateAsync({type:'blob'}),'student-teaching-audio.zip');now(`ZIP ready with ${ids.length} clips`)};
+$('#clearall').onclick=async()=>{if(running)return;const b=$('#clearall');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Click again to delete all';setTimeout(()=>{b.dataset.ok='';b.textContent='Delete all recordings'},4000);return}
+ for(const k in clips)delete clips[k];await db.clear();b.dataset.ok='';b.textContent='Delete all recordings';drawRows();meter();say('All recordings deleted.')};
+
+/* ---------- start ---------- */
+drawModels();drawCast();drawRows();meter();
+db.all().then(rows=>{for(const r of rows||[])if(r&&r.blob)clips[r.id]={blob:r.blob,ext:r.ext,dur:r.dur,model:r.model,voice:r.voice,text:r.text};drawRows();meter();if(rows&&rows.length)say(`Loaded ${rows.length} saved recordings from this browser.`)});
+}
+</script>
+</body>
+</html>
