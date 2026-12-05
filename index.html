@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Student Teaching Journey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,14 @@ button{font:inherit;cursor:pointer}
 .dom .bar i{display:block;height:100%;width:0;transition:width .6s}
 .dom span:last-child{text-align:right;color:#8a7360}
 .dom small{color:#a8927d;font-size:10.5px;font-weight:700;white-space:nowrap}
-#snd{position:fixed;top:12px;right:12px;z-index:6;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;color:var(--ink);min-height:36px}
+#topbtns{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:6;display:flex;gap:8px}
+.tbtn{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;color:var(--ink);min-height:40px;box-shadow:0 3px 0 rgba(58,42,31,.12)}
+#mapbtn{background:var(--green);color:#fff;border-color:#fff}
+body.mapview #mapbtn{background:var(--red)}
+#maptip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;z-index:6;display:none;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);text-align:center}
+#maptip i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin:0 4px 0 10px}
+body.mapview #maptip{display:block}body.mapview #hud .doms,body.mapview #hud #steps{display:none!important}body.mapview #prompt,body.mapview #goal #arrow{display:none!important}
+#hud .more{display:none}
 #steps{margin:10px 0 0;padding:8px 0 0;border-top:2px dashed var(--line);list-style:none;font-size:13px;display:grid;gap:2px}
 #steps li{color:#9c8a78}#steps li.now{color:var(--ink);font-weight:800}#steps li.done{color:var(--green)}
 #steps li::before{content:"○ ";}#steps li.done::before{content:"✓ "}#steps li.now::before{content:"● ";color:var(--red)}
@@ -54,10 +61,20 @@ button{font:inherit;cursor:pointer}
 .toast{background:var(--green);color:#fff;font-weight:800;padding:6px 12px;border-radius:12px;animation:pop 2.6s forwards;font-size:14px}
 .toast.r{background:var(--red)}
 @keyframes pop{0%{opacity:0;transform:translateY(-8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
-@media(max-width:820px){#toasts{top:56px!important}#goal{top:auto;bottom:178px;max-width:calc(100vw - 24px)}#hud .doms,#hud #steps{display:none}#hud{width:220px;padding:10px 12px}#toasts{left:auto;right:12px;top:12px}#keys{display:none}}
+@media (max-width:820px),(max-height:500px){
+#hud{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:calc(100vw - 196px);max-width:300px;padding:8px 12px;cursor:pointer}
+#hud h3{font-size:16px;white-space:nowrap}#hud h3 b{font-size:19px}.big{height:10px;margin:3px 0 2px}#lvl{font-size:12px}
+#hud .more{display:inline;font:700 11px Nunito,sans-serif;color:#9c8a78;margin-left:6px;white-space:nowrap}
+#hud .doms,#hud #steps{display:none}#hud.open .doms,#hud.open #steps{display:grid}#hud.open{max-height:calc(100vh - 100px);overflow:auto}
+#goal{top:calc(84px + env(safe-area-inset-top));left:8px;right:8px;transform:none;max-width:none;padding:6px 12px 6px 8px;font-size:14px}#arrow{width:30px;height:30px}
+#topbtns{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));gap:6px}.tbtn{padding:4px 10px;font-size:12px}
+#room{top:calc(136px + env(safe-area-inset-top));font-size:21px}
+#toasts{left:8px!important;right:8px;top:calc(176px + env(safe-area-inset-top))!important;justify-items:center}
+#keys{display:none}}
+@media (max-height:500px){#goal{top:calc(8px + env(safe-area-inset-top));left:auto;right:180px;width:min(360px,40vw)}#room{top:60px}#toasts{top:60px!important}}
 </style>
 <div id="hud" class="card" hidden>
-  <h3>Teacher Gauge <b id="pct">0%</b></h3>
+  <h3><span>Teacher Gauge<span class="more">▾</span></span> <b id="pct">0%</b></h3>
   <div class="big"><i id="bigbar"></i></div>
   <div id="lvl">Teacher Candidate</div>
   <div class="doms" id="doms"></div>
@@ -66,9 +83,10 @@ button{font:inherit;cursor:pointer}
 <div id="goal" class="card" hidden><div id="arrow">▲</div><div><small>Next goal</small><span id="goaltxt"></span></div></div>
 <div id="room"></div>
 <div id="prompt" class="card"></div>
-<div id="keys" class="card" hidden>Arrow keys or WASD to walk · Space to talk</div>
+<div id="keys" class="card" hidden>Arrow keys or WASD to walk · Space to talk · M for school map</div>
 <div id="toasts"></div>
-<button id="snd" hidden>Sound on</button>
+<div id="topbtns"><button id="mapbtn" class="tbtn" hidden>School map</button><button id="snd" class="tbtn" hidden>Sound on</button></div>
+<div id="maptip" class="card"><b>School map</b> <i style="background:#b8243a"></i>You <i style="background:#f2b632"></i>Next goal</div>
 
 <style>
 #dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(780px,calc(100vw - 24px));padding:16px 18px;display:none;gap:14px;grid-template-columns:76px 1fr;z-index:8}
@@ -156,12 +174,16 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <style>
-#pad{position:fixed;left:14px;bottom:14px;z-index:7;display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
-#pad button,#talk{background:rgba(255,250,240,.92);border:2px solid var(--line);border-radius:14px;font-size:20px;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
-#talk{position:fixed;right:16px;bottom:22px;z-index:7;width:86px;height:86px;border-radius:50%;background:var(--red);color:#fff;font:800 18px "Baloo 2",sans-serif;display:none;border-color:#fff}
-@media (pointer:coarse){body.playing #pad{display:grid}body.playing #talk{display:block}#prompt{bottom:auto;top:120px}}
+#joy{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:136px;height:136px;border-radius:50%;background:rgba(255,250,240,.5);border:3px solid rgba(255,255,255,.95);box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#knob{position:absolute;left:41px;top:41px;width:54px;height:54px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 4px 0 #7d1426;pointer-events:none}
+#talk{border:3px solid #fff;touch-action:manipulation;-webkit-user-select:none;user-select:none;box-shadow:0 5px 0 #7d1426}
+#talk{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));z-index:7;width:92px;height:92px;border-radius:50%;background:var(--red);color:#fff;font:800 19px "Baloo 2",sans-serif;display:none}
+@media (pointer:coarse){body.playing:not(.talking):not(.mapview) #joy,body.playing:not(.talking):not(.mapview) #talk{display:block}#prompt{bottom:calc(150px + env(safe-area-inset-bottom));font-size:14px;padding:8px 14px;white-space:nowrap}#keys{display:none}}
+@media (max-width:820px),(max-height:500px){#dlg{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:20px 20px 0 0;border-bottom:0;max-height:66vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));grid-template-columns:48px 1fr;gap:10px}#por{width:48px;height:48px;font-size:19px}#say{font-size:15px}#ch button{font-size:14.5px;padding:9px 11px}#next{width:100%;float:none;margin-top:6px;min-height:46px}}
+.ov{place-items:start center}.ov>.card{margin:auto}
+canvas#c{touch-action:none}body{-webkit-tap-highlight-color:transparent}
 </style>
-<div id="pad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><span></span><button data-k="right">▶</button><span></span><button data-k="down">▼</button><span></span></div>
+<div id="joy"><div id="knob"></div></div>
 <button id="talk">Talk</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -509,6 +531,23 @@ sph(.06,0xe9b08f,0,-.08,.74,headG);
 const mouth=add(new THREE.TorusGeometry(.17,.03,8,20,PI),0x7a3b2e,0,-.22,.68,headG);mouth.rotation.z=PI;mouth.rotation.x=.2;
 P.position.set(0,0,68);P.rotation.y=PI;scene.add(P);
 
+/* ---------- school map view ---------- */
+let mapMode=false;
+function bigLabel(text,bg,fg){const t=tex(1024,180,(g,w,h)=>{g.font='800 78px Nunito, sans-serif';const tw=Math.min(w-8,g.measureText(text).width+90);g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect((w-tw)/2,20,tw,140,70):g.rect((w-tw)/2,20,tw,140);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,92)});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false}));sp.scale.set(17,3,1);sp.renderOrder=10;return sp}
+const areaLabels=new THREE.Group();areaLabels.visible=false;scene.add(areaLabels);
+[['Main Gate',0,50],['Main Office',-17,13],["Principal's Office",17,13],["Mrs. Carter's Classroom",-17,-15],['Library',17,-17],['Hallway',0,-26],['Playground',46,-2],["Teachers' Lounge",-45,-1]].forEach(([n,x,z])=>{const l=bigLabel(n,'rgba(255,250,240,.95)','#3a2a1f');l.position.set(x,9,z);areaLabels.add(l)});
+const youMark=new THREE.Group();youMark.visible=false;scene.add(youMark);
+const ym=add(new THREE.ConeGeometry(1.4,3,20),0xb8243a,0,0,0,youMark,{emissive:0xb8243a,emissiveIntensity:.35});ym.rotation.x=PI;
+const yl=bigLabel('You','#b8243a','#ffffff');yl.scale.set(7,1.25,1);yl.position.y=3;youMark.add(yl);
+const youRing=add(new THREE.TorusGeometry(2.4,.25,8,40),0xb8243a,0,.2,0,scene,{emissive:0xb8243a,emissiveIntensity:.5});youRing.rotation.x=PI/2;youRing.visible=false;
+function setMap(on){if(on&&(!playing||dlg))return;mapMode=on;document.body.classList.toggle('mapview',on);$('#mapbtn').textContent=on?'Back to walk':'School map';
+ areaLabels.visible=youMark.visible=youRing.visible=on;scene.fog.near=on?400:70;scene.fog.far=on?900:170;
+ Object.assign(sun.shadow.camera,on?{left:-75,right:75,top:75,bottom:-75,far:300}:{left:-34,right:34,top:34,bottom:-34,far:160});sun.shadow.camera.updateProjectionMatrix();
+ for(const id in people){const l=people[id].children.find(c=>c.isSprite);if(l)l.visible=!on}sfx('talk')}
+$('#mapbtn').onclick=()=>setMap(!mapMode);
+$('#hud').addEventListener('click',()=>{if(matchMedia('(max-width:820px),(max-height:500px)').matches)$('#hud').classList.toggle('open')});
+
 /* ---------- HUD ---------- */
 $('#doms').innerHTML=Object.entries(DOM).map(([k,[n,c,it,full]])=>`<div class="dom" title="${it}: ${full}"><span>${n} <small>${it}</small></span><span class="bar"><i id="d-${k}" style="background:${c}"></i></span><span id="v-${k}">0%</span></div>`).join('');
 const total=()=>{let a=0,b=0;for(const k in score){a+=score[k];b+=max[k]}return Math.round(a/b*100)};
@@ -533,7 +572,8 @@ sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('stj-mute',muted?'1':'
 let dlg=null;
 function portrait(id){const n=NAMES[id]||NAMES.spot,p=$('#por');if(id==='me'){p.style.background='#fff';p.innerHTML='<img src="assets/face.jpg" alt="">'}else{p.style.background=n[2];p.textContent=n[0].replace(/^(Ms\.|Mrs\.|Dr\.)\s/,'')[0]}}
 function openDlg(key,id,done){const d=S[key];dlg={lines:d.lines,i:0,id,done,mode:'line'};$('#dlg').style.display='grid';$('#prompt').style.display='none';sfx('talk');show()}
-function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';f&&f();return}
+function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';document.body.classList.remove('talking');f&&f();return}
+ document.body.classList.add('talking');
  const n=NAMES[dlg.id];portrait(dlg.id);$('#who').innerHTML='';$('#who').append(n[0]);const sm=document.createElement('small');sm.textContent=n[1];$('#who').append(sm);
  $('#say').textContent=L.t;$('#fb').style.display='none';dlg.mode=L.c?'choice':'line';
  if(L.c){const o=L.c.map((c,i)=>i).sort(()=>Math.random()-.5);dlg.order=o;$('#ch').innerHTML=o.map((ix,k)=>`<button data-i="${ix}"><b>${k+1}</b></button>`).join('');
@@ -624,12 +664,16 @@ $('#again').onclick=()=>location.reload();
 const keys={};const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 let playing=false;
 addEventListener('keydown',e=>{if(!playing)return;if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}
- if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();if(!e.repeat)interact()}
+ if(e.code==='KeyM'&&!e.repeat){setMap(!mapMode);return}if(e.code==='Escape'&&mapMode){setMap(false);return}
+ if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){if(mapMode){setMap(false);e.preventDefault();return}e.preventDefault();if(!e.repeat)interact()}
  if(dlg&&dlg.mode==='choice'&&/^Digit[1-3]$/.test(e.code)){const k=+e.code.slice(5)-1;if(dlg.order[k]!=null)choose(dlg.order[k])}});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
-document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>keys[k]=0))});
-$('#talk').addEventListener('click',interact);
-$('#play').onclick=()=>{sfx('stage');sndBtn.hidden=false;$('#start').hidden=true;['#hud','#goal','#keys'].forEach(s=>$(s).hidden=false);playing=true;document.body.classList.add('playing');hud();room('Schoolyard')};
+let jx=0,jz=0;const joy=$('#joy'),knob=$('#knob');
+function joyMove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy),R=48;if(m>R){dx*=R/m;dy*=R/m}jx=dx/R;jz=dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))joyMove(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>joy.addEventListener(t,()=>{jx=jz=0;knob.style.transform=''}));
+$('#talk').addEventListener('click',()=>{if(mapMode)setMap(false);else interact()});
+$('#play').onclick=()=>{sfx('stage');sndBtn.hidden=false;$('#mapbtn').hidden=false;$('#start').hidden=true;['#hud','#goal','#keys'].forEach(s=>$(s).hidden=false);playing=true;document.body.classList.add('playing');hud();room('Schoolyard')};
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#play').click()});
 
 /* ---------- loop ---------- */
@@ -638,8 +682,8 @@ const zones=[['Main Office',-30,6,-4,20],["Principal's Office",4,6,30,20],["Mrs.
 let curRoom='',rt;function room(n){if(n===curRoom)return;curRoom=n;const r=$('#room');r.textContent=n;r.style.opacity=1;clearTimeout(rt);rt=setTimeout(()=>r.style.opacity=0,1800)}
 let lastStep=0,near=null,started=false,t=0,last=performance.now();const camPos=new THREE.Vector3(0,14,82),look=new THREE.Vector3();
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
- let vx=(keys.right?1:0)-(keys.left?1:0),vz=(keys.down?1:0)-(keys.up?1:0);const moving=playing&&!dlg&&(vx||vz);
- if(moving){const l=Math.hypot(vx,vz);vx/=l;vz/=l;const sp=7.5*dt,nx=P.position.x+vx*sp,nz=P.position.z+vz*sp;
+ let vx=(keys.right?1:0)-(keys.left?1:0)+jx,vz=(keys.down?1:0)-(keys.up?1:0)+jz;const mag=Math.min(1,Math.hypot(vx,vz));const moving=playing&&!dlg&&!mapMode&&mag>.18;
+ if(moving){const l=Math.hypot(vx,vz);vx/=l;vz/=l;const sp=7.5*dt*Math.max(.45,mag),nx=P.position.x+vx*sp,nz=P.position.z+vz*sp;
   if(!blocked(nx,P.position.z))P.position.x=nx;if(!blocked(P.position.x,nz))P.position.z=nz;
   const ty=Math.atan2(vx,vz);let d=ty-P.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));P.rotation.y+=d*Math.min(1,dt*12)}
  const sw=moving?Math.sin(t*11):0;if(moving&&t-lastStep>.29){lastStep=t;sfx('step')}legs[0].rotation.x=sw*.6;legs[1].rotation.x=-sw*.6;arms[0].rotation.x=-sw*.5;arms[1].rotation.x=sw*.5;
@@ -647,20 +691,25 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  for(const id in people){const g=people[id];if(id==='spot'||!g.base&&g.base!==0)continue;if(id.startsWith('kid')||NAMES[id])g.position.y=Math.abs(Math.sin(t*2+g.position.x))*.03}
  /* proximity */
  near=null;let nd=1e9;for(const id in people){const g=people[id],d=Math.hypot(g.position.x-P.position.x,g.position.z-P.position.z);if(d<g.reach&&d<nd){nd=d;near=g}}
- const pr=$('#prompt');if(playing&&!dlg&&near){const id=near.pid,tid=targetId();const nm=id==='spot'?'start teaching':'talk to '+(NAMES[id]?NAMES[id][0]:'student');
+ const pr=$('#prompt');if(playing&&!dlg&&!mapMode&&near){const id=near.pid,tid=targetId();const nm=id==='spot'?'start teaching':'talk to '+(NAMES[id]?NAMES[id][0]:'student');
   pr.innerHTML='<kbd>Space</kbd>';pr.append((id===tid?'':'')+nm[0].toUpperCase()+nm.slice(1));pr.style.display='block'}else pr.style.display='none';
  /* marker + arrow */
- const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.position.set(g.position.x,(tid==='spot'?2.9:g.scale.x*3.45+.95)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
+ const tid=targetId();if(tid){const g=people[tid];marker.visible=true;marker.scale.setScalar(mapMode?3.2:1);marker.position.set(g.position.x,(mapMode?7:0)+(tid==='spot'?2.9:g.scale.x*3.45+.95)+Math.sin(t*3)*.15,g.position.z);marker.rotation.y=t*2;
   const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z;$('#arrow').style.transform=`rotate(${Math.atan2(dx,-dz)}rad)`;$('#arrow').style.opacity=Math.hypot(dx,dz)<4?.35:1}else marker.visible=false;
  ring.scale.setScalar(1+Math.sin(t*3)*.08);
  /* zones */
  if(playing){const px=P.position.x,pz=P.position.z;let z='Schoolyard';for(const [n,a,b,c,d] of zones)if(px>a&&px<c&&pz>b&&pz<d){z=n;break}room(z);
   if(!started&&pz<45){started=true;toast('Your student teaching journey begins!')}}
  /* camera */
- const inside=(P.position.z<20.5&&P.position.z>-36&&Math.abs(P.position.x)<30)||(P.position.x<-38&&P.position.x>-52&&P.position.z>-4&&P.position.z<10);const off=inside?new THREE.Vector3(0,15,10.5):new THREE.Vector3(0,11,15);
- camPos.lerp(off.add(P.position),Math.min(1,dt*3));if(!playing){camPos.set(Math.sin(t*.15)*30,16,70+Math.cos(t*.15)*12)}
- cam.position.copy(camPos);look.lerp(playing?P.position.clone().add(new THREE.Vector3(0,1.2,0)):new THREE.Vector3(0,2,30),Math.min(1,dt*5));cam.lookAt(look);
- sun.position.set(P.position.x+25,45,P.position.z+20);sun.target.position.copy(P.position);
+ const asp=innerWidth/innerHeight,kk=asp<1?1+(1-asp)*.6:1;
+ const inside=(P.position.z<20.5&&P.position.z>-36&&Math.abs(P.position.x)<30)||(P.position.x<-38&&P.position.x>-52&&P.position.z>-4&&P.position.z<10);const off=(inside?new THREE.Vector3(0,15,10.5):new THREE.Vector3(0,11,15)).multiplyScalar(kk);
+ let lookT=P.position.clone().add(new THREE.Vector3(0,1.2,0));
+ if(mapMode){const tf=Math.tan(cam.fov*PI/360),d=Math.max(74/tf,64/(tf*asp));camPos.lerp(new THREE.Vector3(2,d*.985,19+d*.17),Math.min(1,dt*2.5));lookT=new THREE.Vector3(2,0,19);
+  const f=d/150;areaLabels.children.forEach(l=>l.scale.set(19*f,3.35*f,1));yl.scale.set(5,.9,1);youMark.scale.setScalar(Math.max(1.7,f*1.7));
+  youMark.position.set(P.position.x,7+Math.sin(t*4)*.6,P.position.z);youRing.position.set(P.position.x,.2,P.position.z);youRing.scale.setScalar(1+Math.sin(t*4)*.15)}
+ else camPos.lerp(off.add(P.position),Math.min(1,dt*3));if(!playing){camPos.set(Math.sin(t*.15)*30,16,70+Math.cos(t*.15)*12)}
+ cam.position.copy(camPos);look.lerp(playing?lookT:new THREE.Vector3(0,2,30),Math.min(1,dt*(mapMode?2.5:5)));cam.lookAt(look);
+ if(mapMode){sun.position.set(34,110,48);sun.target.position.set(4,0,18)}else{sun.position.set(P.position.x+25,45,P.position.z+20);sun.target.position.copy(P.position)}
  renderer.render(scene,cam);requestAnimationFrame(loop)}
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 hud();requestAnimationFrame(loop);
