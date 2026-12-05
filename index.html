@@ -824,8 +824,12 @@ function makeRoom(key){const R=FROOMS[key],m=fmats(),W=R.W,D=R.D,Z1=D/2,HW=Math.
   person:(id,x,z,o={})=>{const cu=CUTOUTS[id];if(!cu)return;const h=o.h||1.75,mat=new THREE.MeshBasicMaterial({map:TEX(cu.src),transparent:true,alphaTest:.3});
    const g=new THREE.Group();g.position.set(x,0,z);sc.add(g);const ms=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),mat);ms.rotation.order='YXZ';ms.scale.set(h*.45,h,1);g.add(ms);
    const bl=new THREE.Mesh(new THREE.CircleGeometry(h*.23,32),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));bl.rotation.x=-PI/2;bl.position.y=.008;bl.scale.set(1,.55,1);g.add(bl);
-   const col={x0:x-.25,x1:x+.25,z0:z-.22,z1:z+.22};cols.push(col);people.push({id,x,z,h,g,ms,mat,col,kid:h<1.5,when:o.when})},
-  spot:(x,z,faceYaw)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,8,40),new THREE.MeshBasicMaterial({color:0xf2b632}));r.rotation.x=PI/2;r.position.set(x,.02,z);sc.add(r);spots.push({id:'spot',x,z,faceYaw,ring:r})}};
+   const lab=label(NAMES[id]?NAMES[id][0]:'',NAMES[id]&&NAMES[id][2]);lab.material.depthTest=false;lab.material.sizeAttenuation=false;lab.renderOrder=20;lab.scale.set(.26,.065,1);lab.position.y=h+.2;g.add(lab);
+   const mk=new THREE.Mesh(new THREE.OctahedronGeometry(.09),new THREE.MeshBasicMaterial({color:0xf2b632,depthTest:false}));mk.renderOrder=21;mk.position.y=h+.46;mk.visible=false;g.add(mk);
+   const col={x0:x-.25,x1:x+.25,z0:z-.22,z1:z+.22};cols.push(col);people.push({id,x,z,h,g,ms,mat,col,lab,mk,kid:h<1.5,when:o.when})},
+  spot:(x,z,faceYaw)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,8,40),new THREE.MeshBasicMaterial({color:0xf2b632}));r.rotation.x=PI/2;r.position.set(x,.02,z);sc.add(r);
+   const lab=label('Teaching Spot','#3f8f4a');lab.material.depthTest=false;lab.material.sizeAttenuation=false;lab.renderOrder=20;lab.scale.set(.28,.07,1);lab.position.set(x,1.05,z);sc.add(lab);
+   const mk=new THREE.Mesh(new THREE.OctahedronGeometry(.1),new THREE.MeshBasicMaterial({color:0xf2b632,depthTest:false}));mk.renderOrder=21;mk.position.set(x,1.35,z);mk.visible=false;sc.add(mk);spots.push({id:'spot',x,z,faceYaw,ring:r,lab,mk})}};
  R.furnish(ctx);
  return{key,R,scene:sc,cols,doorPivot:dp,people,spots,Z1,W,D,HZ}}
 function fpHits(x,z){for(const c of fp.room.cols){if(c.door&&fp.door>.35)continue;if(c.off)continue;const nx=Math.max(c.x0,Math.min(x,c.x1)),nz=Math.max(c.z0,Math.min(z,c.z1));if((x-nx)**2+(z-nz)**2<.28*.28)return true}return false}
@@ -864,7 +868,8 @@ function fpFrame(dt){const r=fp.room;
   p.ms.rotation.y=Math.atan2(fp.x-p.x,fp.z-p.z);const sp=fp.speaker===p&&!!dlg,talking=sp&&t<fp.speakUntil;let y=0,tilt=0;
   if(react&&t<react.until&&dlg&&(sp||(fp.teaching&&p.kid))){const k=(react.until-t)/1.6;if(react.good)y=Math.abs(Math.sin(k*PI*3+p.x))*(p.kid?.1:.12);else if(sp)tilt=Math.sin(k*PI)*.05}
   p.ms.position.y=y;p.ms.rotation.z=tilt||(talking?Math.sin(t*2.6)*.012:0);p.ms.scale.y=p.h*(1+Math.sin(t*2.1+p.x)*.005)+(talking?Math.abs(Math.sin(t*7.5))*.012:0)}
- for(const s of r.spots)s.ring.scale.setScalar(1+Math.sin(t*3)*.08);
+ for(const p of r.people){if(!p.g.visible)continue;const tg=fpTarget(p.id);p.lab.visible=!dlg;p.lab.material.opacity=tg?1:.8;p.mk.visible=!dlg&&tg;p.mk.position.y=p.h+.46+Math.sin(t*3)*.04;p.mk.rotation.y=t*2;const sc=tg?1.2:1;p.lab.scale.set(.26*sc,.065*sc,1)}
+ for(const s of r.spots){s.ring.scale.setScalar(1+Math.sin(t*3)*.08);const tg=fpTarget('spot');s.lab.visible=!dlg;s.mk.visible=!dlg&&tg;s.mk.position.y=1.35+Math.sin(t*3)*.05;s.mk.rotation.y=t*2}
  const pr=$('#prompt'),nd=fpNearDoor(),near=!dlg&&!nd?fpNear():null,key=touchUI()?'Tap':'Space';
  const setP=(id,txt,k)=>{if(pr.dataset.t!==id){pr.dataset.t=id;pr.innerHTML='';if(k){const kb=document.createElement('kbd');kb.textContent=key;pr.append(kb)}pr.append(txt)}pr.style.display='block'};
  if(!dlg&&nd)setP(key+'door','Open the door',1);
