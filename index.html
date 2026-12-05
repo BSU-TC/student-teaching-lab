@@ -212,7 +212,7 @@ office:{lines:[
   ["Today, and I'll ask my mentor to walk the routes with me.","pro",3,"Great. Knowing the routes before a drill means you can lead students calmly."],
   ["Sometime this month when I have a free moment.","pro",1,"An emergency won't wait for a free moment. Review it in your first days."],
   ["When the first drill happens, I'll just follow along.","pro",0,"Students will look to you. Learn the plan before you need it."]]},
- {t:"Wonderful. Dr. Thompson, our principal, would love to meet you. Her office is right across the hall."}]},
+ {t:"Wonderful. Dr. Thompson, our principal, would love to meet you. His office is right across the hall."}]},
 principal:{lines:[
  {t:"Welcome! We think of student teachers as future colleagues. Our motto here is: every child known by name."},
  {t:"What do you most hope to get out of this placement?",c:[
@@ -362,7 +362,7 @@ parent:{lines:[
   ["Call only if there's a problem.","fam",0,"Families shouldn't only hear bad news. Share good news often."]]},
  {t:"Gracias, maestra. I feel Maya is in good hands. Now, I think Dr. Thompson wants to see you."}]},
 };
-const NAMES={rivera:['Ms. Rivera','Office Manager','#d97a3a'],thompson:['Dr. Thompson','Principal','#5c4a8f'],carter:['Mrs. Carter','Mentor Teacher · 3rd grade','#2f8fa3'],maya:['Maya','3rd grade student','#e2795b'],leo:['Leo','3rd grade student','#3f8f4a'],jordan:['Jordan','3rd grade student','#d79b1f'],hernandez:['Mrs. Hernandez',"Maya's mother",'#b8243a'],ava:['Ava','3rd grade student','#8f6ac8'],mateo:['Mateo','3rd grade student','#2f8fa3'],brooks:['Mr. Brooks','3rd grade team lead','#6b4a33'],kim:['Ms. Kim','3rd grade teacher','#3f8f4a'],patel:['Ms. Patel','Special education teacher','#2f6f8f'],davis:['Mr. Davis',"Jordan's father",'#5a6b3a'],spot:['Your Lesson','Frog Life Cycle','#3f8f4a']};
+const NAMES={rivera:['Ms. Rivera','Office Manager','#d97a3a'],thompson:['Dr. Thompson','Principal','#2f3f7a'],carter:['Mrs. Carter','Mentor Teacher · 3rd grade','#2f8fa3'],maya:['Maya','3rd grade student','#e2795b'],leo:['Leo','3rd grade student','#3f8f4a'],jordan:['Jordan','3rd grade student','#d79b1f'],hernandez:['Mrs. Hernandez',"Maya's mother",'#b8243a'],ava:['Ava','3rd grade student','#8f6ac8'],mateo:['Mateo','3rd grade student','#2f8fa3'],brooks:['Mr. Brooks','3rd grade team lead','#6b4a33'],kim:['Ms. Kim','3rd grade teacher','#3f8f4a'],patel:['Ms. Patel','Special education teacher','#2f6f8f'],davis:['Mr. Davis',"Jordan's father",'#5a6b3a'],spot:['Your Lesson','Frog Life Cycle','#3f8f4a']};
 for(const k in S)for(const L of S[k].lines)if(L.c){const best={};for(const c of L.c)best[c[1]]=Math.max(best[c[1]]||0,c[2]);for(const d in best)max[d]+=best[d];}
 
 const STAGES=[
@@ -467,6 +467,8 @@ function person(id,o){const g=new THREE.Group(),sc=o.s||1;
  sph(.055,0xe0a585,0,-.08,.7,hg);
  const m=add(new THREE.TorusGeometry(.13,.028,8,18,PI),0x7a3b2e,0,-.22,.64,hg);m.rotation.z=PI;m.rotation.x=.2;
  if(o.glasses)for(const k of[-1,1])add(new THREE.TorusGeometry(.13,.022,8,24),0x333333,k*.24,.03,.7,hg);
+ if(o.beard){const bd=sph(.36,o.beard,0,-.5,.42,hg);bd.scale.set(1.3,.72,.72);const mu=sph(.1,o.beard,0,-.13,.67,hg);mu.scale.set(2.3,.6,.8);m.position.z=.71;m.position.y=-.24}
+ if(o.tie){const ti=box(.16,.55,.05,o.tie,0,1.27,.53,g);ti.rotation.x=-.2}
  g.scale.setScalar(sc);g.position.set(o.x,0,o.z);g.rotation.y=o.ry||0;scene.add(g);
  if(o.name){const l=label(o.name,NAMES[id]&&NAMES[id][2]);l.position.y=3.45;l.scale.multiplyScalar(1/sc);g.add(l)}
  people[id]=Object.assign(g,{pid:id,reach:o.reach||3.6,base:o.ry||0,head:hg,mouth:m});return g}
@@ -475,7 +477,7 @@ deskX.forEach((x,i)=>deskZ.forEach((z,j)=>{box(1.5,.08,1.1,0xe9c88f,x,.78,z);for
  const id=named[i+','+j],k=kidColors[(i*4+j)%6];
  person(id||'kid'+i+j,{x:x+1.55,z,ry:-PI/2,s:.9,skin:skins[(i+j*2)%5],hair:hairs[(i*3+j)%4],shirt:k[0],pants:k[1],style:['','long','pony','bun'][(i+j)%4],name:id?NAMES[id][0]:null,reach:2.9})}));
 person('rivera',{x:-18,z:13,ry:PI/2,skin:0xd9a37c,hair:0x1d1d1d,shirt:0xd97a3a,pants:0x2f3a4a,style:'long',name:'Ms. Rivera',reach:4.8,s:1.06});
-person('thompson',{x:19.6,z:13,ry:-PI/2,skin:0x9c6a45,hair:0x1d1d1d,shirt:0x5c4a8f,pants:0x2f2f3a,style:'bun',glasses:1,name:'Dr. Thompson',s:1.06});
+person('thompson',{x:19.6,z:13,ry:-PI/2,skin:0x7a4a32,hair:0x9a9a9a,beard:0xb8b8b8,shirt:0x2f3f7a,collar:0xc9dcf2,tie:0x7a1f2b,pants:0xc8a77a,shoe:0x7a4a2a,name:'Dr. Thompson',s:1.06});
 person('carter',{x:-8.5,z:-1.5,ry:PI/2,skin:0xf3c9a8,hair:0x8a5a2b,shirt:0x2f8fa3,pants:0x3a3a4a,style:'long',glasses:1,name:'Mrs. Carter',s:1.06});
 person('hernandez',{x:21.2,z:-14.6,ry:-PI/2,skin:0xd9a37c,hair:0x3a2516,shirt:0xb8243a,pants:0x2f3a4a,style:'long',name:'Mrs. Hernandez',s:1.06});
 /* library */
@@ -536,6 +538,13 @@ sph(.06,0xe9b08f,0,-.08,.74,headG);
 const mouth=add(new THREE.TorusGeometry(.17,.03,8,20,PI),0x7a3b2e,0,-.22,.68,headG);mouth.rotation.z=PI;mouth.rotation.x=.2;
 P.position.set(0,0,68);P.rotation.y=PI;scene.add(P);
 
+/* ---------- illustrated cutouts for close-up conversations ---------- */
+const CUTOUTS={thompson:{src:'assets/people/thompson.webp',face:'assets/people/thompson-face.jpg',h:3.5}};
+{const tl=new THREE.TextureLoader();for(const id in CUTOUTS){const c=CUTOUTS[id];
+ const mat=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.04,side:THREE.DoubleSide,opacity:0});
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),mat);mesh.rotation.order='YXZ';mesh.scale.set(c.h*.5,c.h,1);mesh.visible=false;scene.add(mesh);c.mesh=mesh;
+ tl.load(c.src,tx=>{mat.map=tx;mat.needsUpdate=true;c.ready=true;mesh.scale.set(c.h*tx.image.width/tx.image.height,c.h,1)},undefined,()=>{c.failed=true})}}
+
 /* ---------- school map view ---------- */
 let mapMode=false;
 function bigLabel(text,bg,fg){const t=tex(1024,180,(g,w,h)=>{g.font='800 78px Nunito, sans-serif';const tw=Math.min(w-8,g.measureText(text).width+90);g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect((w-tw)/2,20,tw,140,70):g.rect((w-tw)/2,20,tw,140);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,92)});
@@ -582,11 +591,11 @@ function playVoice(id){stopVoice();if(muted||!id||!voiceFiles[id])return false;v
 
 /* ---------- dialogue ---------- */
 let dlg=null;
-function portrait(id){const n=NAMES[id]||NAMES.spot,p=$('#por');if(id==='me'){p.style.background='#fff';p.innerHTML='<img src="assets/face.jpg" alt="">'}else{p.style.background=n[2];p.textContent=n[0].replace(/^(Ms\.|Mrs\.|Dr\.)\s/,'')[0]}}
+function portrait(id){const n=NAMES[id]||NAMES.spot,p=$('#por');if(id==='me'){p.style.background='#fff';p.innerHTML='<img src="assets/face.jpg" alt="">'}else if(CUTOUTS[id]&&CUTOUTS[id].face){p.style.background='#ece5d6';p.innerHTML='';const im=new Image();im.src=CUTOUTS[id].face;im.alt='';p.append(im)}else{p.style.background=n[2];p.textContent=n[0].replace(/^(Ms\.|Mrs\.|Dr\.)\s/,'')[0]}}
 function openDlg(key,id,done){const d=S[key];dlg={key,lines:d.lines,i:0,id,done,mode:'line'};$('#dlg').style.display='grid';$('#prompt').style.display='none';sfx('talk');show()}
 let convoT=null,talkUntil=0,react=null;
 const ROOMS=[[-30,6,-4,20],[4,6,30,20],[-30,-36,-4,6],[4,-36,30,6],[-52,-4,-38,10]];
-function endConvo(){const n=convoT;if(!n)return;convoT=null;react=null;P.visible=true;
+function endConvo(){const n=convoT;if(!n)return;convoT=null;react=null;P.visible=true;const cu=CUTOUTS[n.pid];if(cu){cu.mesh.visible=false;cu.mesh.material.opacity=0;n.visible=true}
  if(n.head){n.head.rotation.set(0,0,0);n.mouth.scale.set(1,1,1)}labels(true)}
 function labels(on){for(const k in people){const l=people[k].children.find(c=>c.isSprite);if(l)l.visible=on}}
 function show(){const L=dlg.lines[dlg.i];if(!L){const f=dlg.done;dlg=null;$('#dlg').style.display='none';document.body.classList.remove('talking');endConvo();stopVoice();f&&f();return}
@@ -712,6 +721,10 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  const sw=moving?Math.sin(t*11):0;if(moving&&t-lastStep>.29){lastStep=t;sfx('step')}legs[0].rotation.x=sw*.6;legs[1].rotation.x=-sw*.6;arms[0].rotation.x=-sw*.5;arms[1].rotation.x=sw*.5;
  P.position.y=moving?Math.abs(Math.sin(t*11))*.12:0;headG.rotation.z=moving?0:Math.sin(t*1.6)*.04;star.rotation.y=t*1.5;
  for(const id in people){const g=people[id];if(id==='spot'||!g.base&&g.base!==0)continue;if(id.startsWith('kid')||NAMES[id])g.position.y=Math.abs(Math.sin(t*2+g.position.x))*.03}
+ {const cu=convoT&&CUTOUTS[convoT.pid];if(cu&&cu.ready){const ms=cu.mesh;convoT.visible=false;ms.visible=true;ms.material.opacity=Math.min(1,ms.material.opacity+dt*3);
+  ms.position.set(convoT.position.x,0,convoT.position.z);const talking=t<talkUntil;let y=talking?Math.abs(Math.sin(t*6))*.035:0,tilt=0;
+  if(react&&t<react.until){const k=(react.until-t)/1.6;if(react.good)y=Math.abs(Math.sin(k*PI*3))*.28;else tilt=Math.sin(k*PI)*.07}
+  ms.position.y=y;ms.rotation.set(0,Math.atan2(cam.position.x-ms.position.x,cam.position.z-ms.position.z),tilt);ms.scale.y=cu.h*(1+(talking?Math.sin(t*3)*.006:0))}}
  if(convoT&&convoT.head){const h=convoT.head,talking=t<talkUntil;h.rotation.x=talking?Math.sin(t*7)*.07:0;convoT.mouth.scale.set(1,talking?1+Math.abs(Math.sin(t*15))*1.6:1,1);
   if(react&&t<react.until){const k=(react.until-t)/1.6;if(react.good){convoT.position.y=Math.abs(Math.sin(k*PI*3))*.3;h.rotation.z=0;convoT.mouth.scale.set(1.2,1.8,1)}else{h.rotation.z=Math.sin(k*PI)*.28;h.rotation.x=.08}}else h.rotation.z=0}
  /* proximity */
@@ -732,6 +745,10 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
  let lookT=P.position.clone().add(new THREE.Vector3(0,1.2,0));
  if(convoT&&!mapMode){const n=convoT;let cp,lp;const small=innerWidth<821||innerHeight<501;
   if(n.pid==='spot'){cp=new THREE.Vector3(-28.7,3.3,-15);lp=new THREE.Vector3(-12,small?-1.6:-.2,-15)}
+  else if(CUTOUTS[n.pid]&&CUTOUTS[n.pid].ready){const cu=CUTOUTS[n.pid],h=cu.h,dx=P.position.x-n.position.x,dz=P.position.z-n.position.z,dl=Math.hypot(dx,dz)||1,D=h*(small?1.75:1.45);
+   let cx=n.position.x+dx/dl*D,cz=n.position.z+dz/dl*D;
+   for(const [x1,z1,x2,z2] of ROOMS)if(n.position.x>x1&&n.position.x<x2&&n.position.z>z1&&n.position.z<z2){cx=Math.min(x2-.9,Math.max(x1+.9,cx));cz=Math.min(z2-.9,Math.max(z1+.9,cz))}
+   cp=new THREE.Vector3(cx,h*.75,cz);lp=new THREE.Vector3(n.position.x,h*(small?.6:.68),n.position.z)}
   else{const sc=n.scale.x,hy=2.2*sc,dx=P.position.x-n.position.x,dz=P.position.z-n.position.z,dl=Math.hypot(dx,dz)||1,D=(small?5.4:4.3)*Math.max(sc,.95);
    let cx=n.position.x+dx/dl*D,cz=n.position.z+dz/dl*D;
    for(const [x1,z1,x2,z2] of ROOMS)if(n.position.x>x1&&n.position.x<x2&&n.position.z>z1&&n.position.z<z2){cx=Math.min(x2-.9,Math.max(x1+.9,cx));cz=Math.min(z2-.9,Math.max(z1+.9,cz))}
