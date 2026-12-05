@@ -584,13 +584,13 @@ function toast(t,r){const d=document.createElement('div');d.className='toast'+(r
 const targetId=()=>{const s=STAGES[stage];if(!s)return null;if(s.multi){let best=null,bd=1e9;for(const id of s.multi)if(!met.has(id)){const d=people[id].position.distanceTo(P.position);if(d<bd){bd=d;best=id}}return best}return s.target};
 
 /* ---------- sound ---------- */
-let AC=null,muted=false;try{muted=localStorage.getItem('stj-mute')==='1'}catch(e){}
+let AC=null,muted=false;
 const SEQ={talk:[[660,.07],[880,.06]],good:[[523,.09],[659,.09],[784,.18]],ok:[[440,.12],[494,.16]],bad:[[330,.14],[247,.24]],stage:[[523,.08],[659,.08],[784,.08],[1047,.24]],win:[[523,.12],[659,.12],[784,.12],[1047,.14],[784,.1],[1047,.45]],step:[[150,.035]]};
 function sfx(k){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
  let tt=AC.currentTime+.01;for(const [f,d] of SEQ[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'triangle':k==='step'?'square':'sine';o.frequency.value=f;
   g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(k==='step'?.012:.12,tt+.012);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(AC.destination);o.start(tt);o.stop(tt+d+.03);tt+=d*.9}}
 const sndBtn=$('#snd');const sndTxt=()=>sndBtn.textContent=muted?'Sound off':'Sound on';sndTxt();
-sndBtn.onclick=()=>{muted=!muted;if(muted)stopVoice();try{localStorage.setItem('stj-mute',muted?'1':'0')}catch(e){}sndTxt();sfx('talk')};
+sndBtn.onclick=()=>{muted=!muted;if(muted)stopVoice();sndTxt();sfx('talk')};
 
 /* ---------- recorded voices (audio/manifest.json from the Recording Studio) ---------- */
 let voiceFiles={},va=null;
